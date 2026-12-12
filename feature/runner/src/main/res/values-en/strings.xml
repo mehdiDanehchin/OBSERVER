@@ -1,0 +1,29 @@
+<resources>
+    <string name="runner_instruction_title">Task instructions</string>
+    <string name="runner_instruction_body">On each trial a word appears. The word is printed in one of four ink colours. Choose the ink colour, not the meaning of the word. Four colour buttons record your answer.</string>
+    <string name="runner_instruction_rule">First there are 12 practice trials and 8 readiness trials. Then the main block of 120 trials starts. No correctness feedback is shown in the main block.</string>
+    <string name="runner_start_practice">Start practice</string>
+    <string name="runner_practice_badge">Practice</string>
+    <string name="runner_readiness_badge">Readiness</string>
+    <string name="runner_main_badge">Main block</string>
+    <string name="runner_trial_counter">Trial %1$d of %2$d</string>
+    <string name="runner_choose_instruction">Choose the ink colour</string>
+    <string name="runner_color_red">Red</string>
+    <string name="runner_color_blue">Blue</string>
+    <string name="runner_color_green">Green</string>
+    <string name="runner_color_yellow">Yellow</string>
+    <string name="runner_pause">Pause</string>
+    <string name="runner_ready_body">The task continues after the countdown.</string>
+    <string name="runner_paused_title">Task paused</string>
+    <string name="runner_paused_body">The current trial starts again. There is no need to hurry.</string>
+    <string name="runner_resume">Resume</string>
+    <string name="runner_abort">End this session</string>
+    <string name="runner_abort_confirm_title">End the session?</string>
+    <string name="runner_abort_confirm_body">Saved responses are kept. The session is stored as incomplete.</string>
+    <string name="runner_abort_yes">End session</string>
+    <string name="runner_abort_no">Back</string>
+    <string name="runner_save_error">Could not save the response</string>
+    <string name="runner_retry">Retry</string>
+    <string name="runner_error_title">The task did not start</string>
+    <string name="runner_exit">Back to home</string>
+</resources>

@@ -1,0 +1,14 @@
+<resources>
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_back">بازگشت</string>
+    <string name="settings_dark_theme">پوسته تیره</string>
+    <string name="settings_privacy_title">حریم خصوصی</string>
+    <string name="settings_privacy_body">داده‌های آزمایش روی همین دستگاه ذخیره می‌شوند. هیچ حساب کاربری، تبلیغ یا تحلیل‌گر پیش‌فرضی وجود ندارد. داده خام به‌طور خودکار به اینترنت فرستاده نمی‌شود. پشتیبان‌گیری خودکار اندروید برای این برنامه خاموش است. می‌توانی هر جلسه را از صفحه نتیجه حذف یا بیرون ببری.</string>
+    <string name="settings_about_title">درباره OBSERVER</string>
+    <string name="settings_about_body">OBSERVER ابزار اندازه‌گیری شناختی است، نه آزمون هوش، آزمون شخصیت یا ابزار تشخیص پزشکی. هر شاخص با تعداد نمونه و بازه اطمینان گزارش می‌شود. یک جلسه ویژگی پایدار فرد را ثابت نمی‌کند. نسخه فارسی آزمون‌ها نیازمند اعتبارسنجی است.</string>
+    <string name="settings_version">نسخه برنامه</string>
+    <string name="settings_claims">سطح شواهد</string>
+    <string name="settings_claims_value">L0 — بر پایه الگوی منتشرشده</string>
+    <string name="settings_protocol">نسخه پروتکل</string>
+    <string name="settings_scoring">نسخه امتیازدهی</string>
+</resources>

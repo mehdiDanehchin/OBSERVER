@@ -1,0 +1,40 @@
+<resources>
+    <string name="results_title">نتیجه جلسه</string>
+    <string name="results_back">بازگشت</string>
+    <string name="results_loading">در حال بارگذاری…</string>
+    <string name="results_session_header">جلسه %1$s</string>
+    <string name="results_session_status">وضعیت: %1$s · شروع: %2$s</string>
+    <string name="results_quality_title">کیفیت داده</string>
+    <string name="results_main_presented">کوشش‌های بخش اصلی</string>
+    <string name="results_saved_responses">پاسخ‌های ذخیره‌شده</string>
+    <string name="results_incorrect">پاسخ نادرست (از تحلیل زمان واکنش حذف شد)</string>
+    <string name="results_too_fast">زمان واکنش زیر ۱۵۰ میلی‌ثانیه</string>
+    <string name="results_too_slow">زمان واکنش بالای ۳۰۰۰ میلی‌ثانیه</string>
+    <string name="results_practice">کوشش تمرینی (از تحلیل حذف شد)</string>
+    <string name="results_indicators_title">شاخص‌های اصلی</string>
+    <string name="results_accuracy">دقت پاسخ</string>
+    <string name="results_median_congruent">میانه زمان واکنش همخوان</string>
+    <string name="results_median_incongruent">میانه زمان واکنش ناهمخوان</string>
+    <string name="results_delta">اثر استروپ (تفاضل میانه‌ها)</string>
+    <string name="results_variability">نوسان زمان واکنش</string>
+    <string name="results_mad">انحراف مطلق میانه — همخوان: %1$s · ناهمخوان: %2$s</string>
+    <string name="results_n">n = %1$d پاسخ معتبر</string>
+    <string name="results_ci">بازه اطمینان ۹۵٪: %1$s تا %2$s · n = %3$d</string>
+    <string name="results_ci_delta">بازه اطمینان ۹۵٪: %1$s تا %2$s</string>
+    <string name="results_insufficient">داده کافی نیست</string>
+    <string name="results_insufficient_body">برای محاسبه این شاخص، حداقل ۱۰ پاسخ معتبر در هر شرط لازم است.</string>
+    <string name="results_distribution_title">توزیع زمان واکنش</string>
+    <string name="results_interpretation_title">تفسیر</string>
+    <string name="results_interpretation_body">اثر استروپ برابر تفاضل میانه زمان واکنش ناهمخوان و همخوان است: %1$s. این تفاضل نشان می‌دهد در این جلسه، شرط ناهمخوان چقدر کندتر از شرط همخوان بوده است. یک جلسه، اندازه پایدار کنترل شناختی تو را ثابت نمی‌کند.</string>
+    <string name="results_limitation">این نتایج فقط برای همین نسخه پروتکل و همین دستگاه معتبر است. نرخ نوسازی نمایشگر و شرایط اندازه‌گیری بر زمان واکنش اثر می‌گذارند. این اعداد تشخیص پزشکی یا سنجه هوش نیستند. نسخه فارسی این آزمون هنوز اعتبارسنجی مستقل ندارد.</string>
+    <string name="results_trials_title">جدول کوشش‌ها</string>
+    <string name="results_metadata_title">اطلاعات پروتکل و دستگاه</string>
+    <string name="results_actions_title">خروجی و مدیریت داده</string>
+    <string name="results_export_csv">خروجی CSV</string>
+    <string name="results_export_json">خروجی JSON</string>
+    <string name="results_delete">حذف این جلسه</string>
+    <string name="results_delete_title">جلسه حذف شود؟</string>
+    <string name="results_delete_body">پاسخ‌ها و رکوردهای این جلسه برای همیشه حذف می‌شوند. این کار برگشت‌پذیر نیست.</string>
+    <string name="results_delete_yes">حذف</string>
+    <string name="results_delete_no">انصراف</string>
+</resources>

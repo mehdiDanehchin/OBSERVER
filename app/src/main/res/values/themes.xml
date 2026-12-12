@@ -1,0 +1,8 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Compose-only app: the platform theme supplies the window and the splash background. -->
+    <style name="Base.Theme.Observer" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
+
+    <style name="Theme.Observer" parent="Base.Theme.Observer" />
+</resources>

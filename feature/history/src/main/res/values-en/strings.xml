@@ -1,0 +1,9 @@
+<resources>
+    <string name="history_title">Session history</string>
+    <string name="history_back">Back</string>
+    <string name="history_loading">Loading…</string>
+    <string name="history_error">Could not read the sessions.</string>
+    <string name="history_empty">No session has been saved yet.</string>
+    <string name="history_open">Open</string>
+    <string name="history_responses">Resumed %1$d times</string>
+</resources>

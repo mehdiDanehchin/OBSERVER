@@ -1,0 +1,380 @@
+package com.observer.feature.results
+
+import android.content.Intent
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.observer.core.designsystem.InfoCard
+import com.observer.core.designsystem.LabelValueRow
+import com.observer.core.designsystem.LimitationCard
+import com.observer.core.designsystem.MetricCard
+import com.observer.core.designsystem.ObserverScreen
+import com.observer.core.designsystem.PrimaryButton
+import com.observer.core.designsystem.QuietButton
+import com.observer.core.designsystem.SectionTitle
+import com.observer.core.designsystem.Spacing
+import com.observer.core.model.ExportService
+import com.observer.core.model.SessionRepository
+import com.observer.core.model.TrialBlock
+import com.observer.experiments.stroop.StroopProtocol
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+
+@Composable
+fun ResultsScreen(
+    sessionId: String,
+    repository: SessionRepository,
+    exportService: ExportService,
+    onBack: () -> Unit,
+    onDeleted: () -> Unit,
+) {
+    val viewModel: ResultsViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer { ResultsViewModel(sessionId, repository, exportService) }
+        },
+    )
+    val state by viewModel.state.collectAsState()
+    val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                is ResultsEffect.Share -> {
+                    val uri = android.net.Uri.parse(effect.uri)
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = if (effect.uri.endsWith("json")) "application/json" else "text/csv"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    context.startActivity(Intent.createChooser(intent, null))
+                }
+                ResultsEffect.Deleted -> onDeleted()
+            }
+        }
+    }
+
+    if (state.showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = viewModel::cancelDelete,
+            title = { Text(stringResource(R.string.results_delete_title)) },
+            text = { Text(stringResource(R.string.results_delete_body)) },
+            confirmButton = {
+                TextButton(onClick = viewModel::confirmDelete) {
+                    Text(stringResource(R.string.results_delete_yes))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::cancelDelete) {
+                    Text(stringResource(R.string.results_delete_no))
+                }
+            },
+        )
+    }
+
+    val session = state.session
+    val metrics = state.metrics
+
+    ObserverScreen {
+        Spacer(Modifier.height(Spacing.sm.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            SectionTitle(stringResource(R.string.results_title))
+            TextButton(onClick = onBack) { Text(stringResource(R.string.results_back)) }
+        }
+        if (state.loading) {
+            Box(Modifier.weight(1f), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                Text(stringResource(R.string.results_loading))
+            }
+            return@ObserverScreen
+        }
+        if (state.error != null && session == null) {
+            Text(state.error.orEmpty(), style = MaterialTheme.typography.bodyLarge)
+            Spacer(Modifier.height(Spacing.md.dp))
+            QuietButton(stringResource(R.string.results_back), onBack)
+            return@ObserverScreen
+        }
+        if (session == null || metrics == null) return@ObserverScreen
+
+        LazyColumn(modifier = Modifier.weight(1f)) {
+            item {
+                InfoCard {
+                    Text(
+                        stringResource(R.string.results_session_header, session.sessionId.value.take(8)),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Spacer(Modifier.height(Spacing.xs.dp))
+                    Text(
+                        stringResource(
+                            R.string.results_session_status,
+                            session.status.name,
+                            formatDate(session.startedAtEpochMillis),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            item { Spacer(Modifier.height(Spacing.md.dp)) }
+            item { SectionTitle(stringResource(R.string.results_quality_title)) }
+            item { Spacer(Modifier.height(Spacing.xs.dp)) }
+            item {
+                InfoCard {
+                    LabelValueRow(
+                        stringResource(R.string.results_main_presented),
+                        metrics.mainTrialsPresented.toString(),
+                    )
+                    LabelValueRow(
+                        stringResource(R.string.results_saved_responses),
+                        state.responses.size.toString(),
+                    )
+                    LabelValueRow(
+                        stringResource(R.string.results_incorrect),
+                        metrics.exclusions.incorrect.toString(),
+                    )
+                    LabelValueRow(
+                        stringResource(R.string.results_too_fast),
+                        metrics.exclusions.tooFast.toString(),
+                    )
+                    LabelValueRow(
+                        stringResource(R.string.results_too_slow),
+                        metrics.exclusions.tooSlow.toString(),
+                    )
+                    LabelValueRow(
+                        stringResource(R.string.results_practice),
+                        metrics.exclusions.practice.toString(),
+                    )
+                }
+            }
+            item { Spacer(Modifier.height(Spacing.md.dp)) }
+            item { SectionTitle(stringResource(R.string.results_indicators_title)) }
+            item { Spacer(Modifier.height(Spacing.xs.dp)) }
+            item {
+                MetricCard(
+                    label = stringResource(R.string.results_accuracy),
+                    value = metrics.accuracy?.let { formatPercent(it) } ?: stringResource(R.string.results_insufficient),
+                    detail = metrics.accuracyCi?.let {
+                        stringResource(R.string.results_ci, formatPercent(it.lower), formatPercent(it.upper), metrics.mainTrialsPresented)
+                    },
+                )
+            }
+            item { Spacer(Modifier.height(Spacing.sm.dp)) }
+            item {
+                MetricCard(
+                    label = stringResource(R.string.results_median_congruent),
+                    value = metrics.medianCongruentMs?.let { formatMs(it) } ?: "—",
+                    detail = stringResource(R.string.results_n, metrics.congruentN),
+                )
+            }
+            item { Spacer(Modifier.height(Spacing.sm.dp)) }
+            item {
+                MetricCard(
+                    label = stringResource(R.string.results_median_incongruent),
+                    value = metrics.medianIncongruentMs?.let { formatMs(it) } ?: "—",
+                    detail = stringResource(R.string.results_n, metrics.incongruentN),
+                )
+            }
+            item { Spacer(Modifier.height(Spacing.sm.dp)) }
+            item {
+                MetricCard(
+                    label = stringResource(R.string.results_delta),
+                    value = metrics.stroopDeltaMs?.let { formatMs(it) } ?: stringResource(R.string.results_insufficient),
+                    detail = metrics.stroopDeltaCi?.let {
+                        stringResource(R.string.results_ci_delta, formatMs(it.lower), formatMs(it.upper))
+                    } ?: stringResource(R.string.results_insufficient_body),
+                )
+            }
+            item { Spacer(Modifier.height(Spacing.sm.dp)) }
+            item {
+                MetricCard(
+                    label = stringResource(R.string.results_variability),
+                    value = metrics.madCongruentMs?.let { formatMs(it) } ?: "—",
+                    detail = stringResource(
+                        R.string.results_mad,
+                        metrics.madCongruentMs?.let { formatMs(it) } ?: "—",
+                        metrics.madIncongruentMs?.let { formatMs(it) } ?: "—",
+                    ),
+                )
+            }
+            item { Spacer(Modifier.height(Spacing.md.dp)) }
+            item { SectionTitle(stringResource(R.string.results_distribution_title)) }
+            item {
+                DistributionPlot(
+                    congruent = state.responses
+                        .filter { it.block == TrialBlock.MAIN && it.isCorrect && it.condition == StroopProtocol.CONGRUENT }
+                        .mapNotNull { it.reactionTimeMs },
+                    incongruent = state.responses
+                        .filter { it.block == TrialBlock.MAIN && it.isCorrect && it.condition == StroopProtocol.INCONGRUENT }
+                        .mapNotNull { it.reactionTimeMs },
+                )
+            }
+            item { Spacer(Modifier.height(Spacing.md.dp)) }
+            item { SectionTitle(stringResource(R.string.results_interpretation_title)) }
+            item {
+                InfoCard {
+                    Text(
+                        stringResource(
+                            R.string.results_interpretation_body,
+                            metrics.stroopDeltaMs?.let { formatMs(it) } ?: stringResource(R.string.results_insufficient),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+            item { Spacer(Modifier.height(Spacing.md.dp)) }
+            item {
+                LimitationCard(stringResource(R.string.results_limitation))
+            }
+            item { Spacer(Modifier.height(Spacing.md.dp)) }
+            item { SectionTitle(stringResource(R.string.results_trials_title)) }
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xs.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text("کوشش", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("شرط", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("درست؟", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("RT (ms)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            items(state.responses) { response ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(response.trialIndex.toString(), style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        if (response.condition == StroopProtocol.CONGRUENT) "همخوان" else "ناهمخوان",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text(
+                        if (response.isCorrect) "بله" else "خیر",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text(
+                        response.reactionTimeMs?.let { formatMs(it) } ?: "—",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+            }
+            item { Spacer(Modifier.height(Spacing.md.dp)) }
+            item { SectionTitle(stringResource(R.string.results_metadata_title)) }
+            item {
+                InfoCard {
+                    LabelValueRow("پروتکل", "${session.protocolVersion.value} / ${session.protocolHash.value.take(12)}")
+                    LabelValueRow("نسخه امتیازدهی", session.scoringVersion.value)
+                    LabelValueRow("نسخه برنامه", session.applicationVersion)
+                    LabelValueRow("دانه تصادفی", session.randomSeed.toString())
+                    LabelValueRow(
+                        "دستگاه",
+                        "${session.device.manufacturer} ${session.device.model} · API ${session.device.androidApi}",
+                    )
+                    LabelValueRow("نرخ نوسازی", "${session.device.refreshRateHz} Hz")
+                }
+            }
+            item { Spacer(Modifier.height(Spacing.md.dp)) }
+            item { SectionTitle(stringResource(R.string.results_actions_title)) }
+            item { Spacer(Modifier.height(Spacing.xs.dp)) }
+            item {
+                PrimaryButton(
+                    text = stringResource(R.string.results_export_csv),
+                    enabled = !state.exporting,
+                    onClick = viewModel::exportCsv,
+                )
+            }
+            item { Spacer(Modifier.height(Spacing.sm.dp)) }
+            item {
+                QuietButton(
+                    text = stringResource(R.string.results_export_json),
+                    enabled = !state.exporting,
+                    onClick = viewModel::exportJson,
+                )
+            }
+            item { Spacer(Modifier.height(Spacing.sm.dp)) }
+            item {
+                QuietButton(
+                    text = stringResource(R.string.results_delete),
+                    onClick = viewModel::requestDelete,
+                )
+            }
+            item { Spacer(Modifier.height(Spacing.lg.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun DistributionPlot(congruent: List<Double>, incongruent: List<Double>) {
+    val congruentColor = MaterialTheme.colorScheme.primary
+    val incongruentColor = MaterialTheme.colorScheme.error
+    val axisColor = MaterialTheme.colorScheme.outline
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(100.dp)
+            .padding(vertical = Spacing.xs.dp),
+    ) {
+        Canvas(Modifier.fillMaxWidth().height(100.dp)) {
+            val maxRt = 3_000.0
+            drawLine(
+                color = axisColor,
+                start = Offset(0f, size.height - 8.dp.toPx()),
+                end = Offset(size.width, size.height - 8.dp.toPx()),
+                strokeWidth = 1.dp.toPx(),
+            )
+            fun draw(values: List<Double>, y: Float, color: Color) {
+                values.forEachIndexed { index, rt ->
+                    val x = ((rt / maxRt).coerceIn(0.0, 1.0) * size.width).toFloat()
+                    val jitter = ((index % 7) - 3) * 2.dp.toPx()
+                    drawCircle(color = color, radius = 2.5.dp.toPx(), center = Offset(x, y + jitter))
+                }
+            }
+            draw(congruent, size.height * 0.3f, congruentColor)
+            draw(incongruent, size.height * 0.62f, incongruentColor)
+        }
+    }
+    Text(
+        "همخوان (بالا) و ناهمخوان (پایین) · محور: ۰ تا ۳۰۰۰ میلی‌ثانیه",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+private fun formatMs(value: Double): String = String.format(Locale.US, "%.0f ms", value)
+
+private fun formatPercent(value: Double): String = String.format(Locale.US, "%.1f%%", value * 100)
+
+private fun formatDate(epochMillis: Long): String {
+    val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
+    formatter.timeZone = TimeZone.getDefault()
+    return formatter.format(Date(epochMillis))
+}

@@ -1,0 +1,9 @@
+<resources>
+    <string name="history_title">تاریخچه جلسه‌ها</string>
+    <string name="history_back">بازگشت</string>
+    <string name="history_loading">در حال بارگذاری…</string>
+    <string name="history_error">خواندن جلسه‌ها انجام نشد.</string>
+    <string name="history_empty">هنوز جلسه‌ای ثبت نشده است.</string>
+    <string name="history_open">مشاهده</string>
+    <string name="history_responses">%1$d بار از سر گرفته شده</string>
+</resources>

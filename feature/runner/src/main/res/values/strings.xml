@@ -1,0 +1,29 @@
+<resources>
+    <string name="runner_instruction_title">راهنمای آزمون</string>
+    <string name="runner_instruction_body">در هر کوشش یک واژه نمایش داده می‌شود. واژه با یکی از چهار رنگ نوشته شده است. تو باید رنگ جوهر را انتخاب کنی، نه معنای واژه را. پاسخ‌ها با چهار دکمه رنگ ثبت می‌شوند.</string>
+    <string name="runner_instruction_rule">ابتدا ۱۲ کوشش تمرینی و ۸ کوشش آماده‌سازی انجام می‌شود. سپس بخش اصلی با ۱۲۰ کوشش آغاز می‌شود. در بخش اصلی بازخورد درستی نمایش داده نمی‌شود.</string>
+    <string name="runner_start_practice">شروع تمرین</string>
+    <string name="runner_practice_badge">تمرین</string>
+    <string name="runner_readiness_badge">آماده‌سازی</string>
+    <string name="runner_main_badge">بخش اصلی</string>
+    <string name="runner_trial_counter">کوشش %1$d از %2$d</string>
+    <string name="runner_choose_instruction">رنگ جوهر را انتخاب کن</string>
+    <string name="runner_color_red">قرمز</string>
+    <string name="runner_color_blue">آبی</string>
+    <string name="runner_color_green">سبز</string>
+    <string name="runner_color_yellow">زرد</string>
+    <string name="runner_pause">توقف</string>
+    <string name="runner_ready_body">پس از شمارش، آزمایش ادامه می‌یابد.</string>
+    <string name="runner_paused_title">آزمایش متوقف شد</string>
+    <string name="runner_paused_body">کوشش فعلی از نو نمایش داده می‌شود. عجله نکن.</string>
+    <string name="runner_resume">ادامه</string>
+    <string name="runner_abort">پایان دادن به جلسه</string>
+    <string name="runner_abort_confirm_title">جلسه پایان یابد؟</string>
+    <string name="runner_abort_confirm_body">پاسخ‌های ذخیره‌شده حذف نمی‌شوند. جلسه به‌عنوان نیمه‌تمام ثبت می‌شود.</string>
+    <string name="runner_abort_yes">پایان دادن</string>
+    <string name="runner_abort_no">بازگشت</string>
+    <string name="runner_save_error">ذخیره پاسخ انجام نشد</string>
+    <string name="runner_retry">تلاش دوباره</string>
+    <string name="runner_error_title">آزمایش آغاز نشد</string>
+    <string name="runner_exit">بازگشت به خانه</string>
+</resources>

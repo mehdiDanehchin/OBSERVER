@@ -1,0 +1,18 @@
+<resources>
+    <string name="home_tagline">You do not see reality. You interpret it.</string>
+    <string name="home_domains_title">Cognitive domains</string>
+    <string name="home_perception_title">Perception</string>
+    <string name="home_perception_body">How sensory information is received, filtered and interpreted. The Stroop task is available now.</string>
+    <string name="home_reasoning_title">Reasoning</string>
+    <string name="home_decision_title">Decision making</string>
+    <string name="home_memory_title">Memory</string>
+    <string name="home_soon">Coming soon</string>
+    <string name="home_experiment_title">Stroop task</string>
+    <string name="home_experiment_body">In this experiment you choose the ink colour of each word. Reaction time and accuracy are measured. It takes about 10 to 12 minutes.</string>
+    <string name="home_resume_title">Unfinished session</string>
+    <string name="home_resume_body">A saved session exists (resumed %1$d times). You can continue from the next trial.</string>
+    <string name="home_resume_button">Resume session</string>
+    <string name="home_start">Start a new session</string>
+    <string name="home_history">Session history</string>
+    <string name="home_settings">Settings and about</string>
+</resources>

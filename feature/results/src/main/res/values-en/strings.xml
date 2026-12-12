@@ -1,0 +1,40 @@
+<resources>
+    <string name="results_title">Session result</string>
+    <string name="results_back">Back</string>
+    <string name="results_loading">Loading…</string>
+    <string name="results_session_header">Session %1$s</string>
+    <string name="results_session_status">Status: %1$s · Started: %2$s</string>
+    <string name="results_quality_title">Data quality</string>
+    <string name="results_main_presented">Main-block trials</string>
+    <string name="results_saved_responses">Saved responses</string>
+    <string name="results_incorrect">Incorrect responses (excluded from RT analysis)</string>
+    <string name="results_too_fast">Reaction time under 150 ms</string>
+    <string name="results_too_slow">Reaction time over 3000 ms</string>
+    <string name="results_practice">Practice trials (excluded from analysis)</string>
+    <string name="results_indicators_title">Primary indicators</string>
+    <string name="results_accuracy">Accuracy</string>
+    <string name="results_median_congruent">Median RT, congruent</string>
+    <string name="results_median_incongruent">Median RT, incongruent</string>
+    <string name="results_delta">Stroop effect (difference of medians)</string>
+    <string name="results_variability">RT variability</string>
+    <string name="results_mad">Median absolute deviation — congruent: %1$s · incongruent: %2$s</string>
+    <string name="results_n">n = %1$d valid responses</string>
+    <string name="results_ci">95%% confidence interval: %1$s to %2$s · n = %3$d</string>
+    <string name="results_ci_delta">95%% confidence interval: %1$s to %2$s</string>
+    <string name="results_insufficient">Not enough data</string>
+    <string name="results_insufficient_body">At least 10 valid responses per condition are needed for this indicator.</string>
+    <string name="results_distribution_title">Reaction time distribution</string>
+    <string name="results_interpretation_title">Interpretation</string>
+    <string name="results_interpretation_body">The Stroop effect is the difference between the median incongruent and congruent reaction times: %1$s. It shows how much slower the incongruent condition was in this session. One session does not establish a stable measure of cognitive control.</string>
+    <string name="results_limitation">These results are valid only for this protocol version and this device. Display refresh rate and measurement conditions affect reaction time. These numbers are not a medical diagnosis or an intelligence measure. The Persian version of this task has no independent validation yet.</string>
+    <string name="results_trials_title">Trial table</string>
+    <string name="results_metadata_title">Protocol and device details</string>
+    <string name="results_actions_title">Export and data management</string>
+    <string name="results_export_csv">Export CSV</string>
+    <string name="results_export_json">Export JSON</string>
+    <string name="results_delete">Delete this session</string>
+    <string name="results_delete_title">Delete the session?</string>
+    <string name="results_delete_body">The responses and records of this session are deleted permanently. This cannot be undone.</string>
+    <string name="results_delete_yes">Delete</string>
+    <string name="results_delete_no">Cancel</string>
+</resources>

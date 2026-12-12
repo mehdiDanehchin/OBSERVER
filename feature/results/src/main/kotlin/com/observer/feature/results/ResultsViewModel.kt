@@ -1,0 +1,102 @@
+package com.observer.feature.results
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.observer.core.model.ExportService
+import com.observer.core.model.ExperimentSession
+import com.observer.core.model.ObserverResult
+import com.observer.core.model.SessionId
+import com.observer.core.model.SessionRepository
+import com.observer.core.model.TrialResponse
+import com.observer.experiments.stroop.StroopAnalysis
+import com.observer.experiments.stroop.StroopMetrics
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+data class ResultsUiState(
+    val loading: Boolean = true,
+    val session: ExperimentSession? = null,
+    val responses: List<TrialResponse> = emptyList(),
+    val metrics: StroopMetrics? = null,
+    val error: String? = null,
+    val exporting: Boolean = false,
+    val showDeleteConfirm: Boolean = false,
+)
+
+sealed interface ResultsEffect {
+    data class Share(val uri: String) : ResultsEffect
+    data object Deleted : ResultsEffect
+}
+
+class ResultsViewModel(
+    private val sessionId: String,
+    private val repository: SessionRepository,
+    private val exportService: ExportService,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(ResultsUiState())
+    val state: StateFlow<ResultsUiState> = _state.asStateFlow()
+
+    private val _effects = MutableSharedFlow<ResultsEffect>()
+    val effects: SharedFlow<ResultsEffect> = _effects
+
+    init {
+        load()
+    }
+
+    fun load() {
+        viewModelScope.launch {
+            val session = repository.getSession(SessionId(sessionId))
+            if (session is ObserverResult.Failure) {
+                _state.value = ResultsUiState(loading = false, error = "جلسه پیدا نشد.")
+                return@launch
+            }
+            val responses = repository.getResponses(SessionId(sessionId))
+            val loadedSession = (session as ObserverResult.Success).value
+            val loadedResponses = if (responses is ObserverResult.Success) responses.value else emptyList()
+            _state.value = ResultsUiState(
+                loading = false,
+                session = loadedSession,
+                responses = loadedResponses,
+                metrics = StroopAnalysis.analyze(loadedResponses),
+            )
+        }
+    }
+
+    fun exportCsv() = export { exportService.exportCsv(SessionId(sessionId)) }
+
+    fun exportJson() = export { exportService.exportJson(SessionId(sessionId)) }
+
+    private fun export(block: suspend () -> ObserverResult<String>) {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(exporting = true)
+            when (val result = block()) {
+                is ObserverResult.Success -> _effects.emit(ResultsEffect.Share(result.value))
+                is ObserverResult.Failure -> _state.value = _state.value.copy(error = "ساخت فایل انجام نشد.")
+            }
+            _state.value = _state.value.copy(exporting = false)
+        }
+    }
+
+    fun requestDelete() {
+        _state.value = _state.value.copy(showDeleteConfirm = true)
+    }
+
+    fun cancelDelete() {
+        _state.value = _state.value.copy(showDeleteConfirm = false)
+    }
+
+    fun confirmDelete() {
+        viewModelScope.launch {
+            when (exportService.deleteSession(SessionId(sessionId))) {
+                is ObserverResult.Success -> _effects.emit(ResultsEffect.Deleted)
+                is ObserverResult.Failure -> _state.value = _state.value.copy(error = "حذف انجام نشد.")
+            }
+            _state.value = _state.value.copy(showDeleteConfirm = false)
+        }
+    }
+}

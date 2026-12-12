@@ -1,0 +1,14 @@
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_dark_theme">Dark theme</string>
+    <string name="settings_privacy_title">Privacy</string>
+    <string name="settings_privacy_body">Experiment data is stored on this device. There is no user account, no advertising and no default analytics. Raw data is not sent to the internet automatically. Android auto backup is disabled for this app. You can delete or export each session from the result screen.</string>
+    <string name="settings_about_title">About OBSERVER</string>
+    <string name="settings_about_body">OBSERVER is a cognitive measurement tool, not an IQ test, a personality test or a medical diagnostic tool. Every indicator is reported with its sample size and confidence interval. One session does not establish a stable trait. The Persian versions of the tasks need validation.</string>
+    <string name="settings_version">App version</string>
+    <string name="settings_claims">Evidence level</string>
+    <string name="settings_claims_value">L0 — based on a published paradigm</string>
+    <string name="settings_protocol">Protocol version</string>
+    <string name="settings_scoring">Scoring version</string>
+</resources>

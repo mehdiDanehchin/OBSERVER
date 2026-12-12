@@ -1,0 +1,14 @@
+<resources>
+    <string name="onboarding_title">OBSERVER</string>
+    <string name="onboarding_tagline">You do not see reality. You interpret it.</string>
+    <string name="onboarding_purpose_title">What this app is for</string>
+    <string name="onboarding_purpose_body">OBSERVER is a cognitive measurement tool. You take part in controlled experiments and, after each session, see what the experiment measured and what it cannot measure. This app is not an IQ test, a personality test or a medical diagnostic tool.</string>
+    <string name="onboarding_data_title">Your data</string>
+    <string name="onboarding_data_body">Responses, reaction times and device details stay on this device. No account is required and data is not sent to the internet automatically. You can export or delete your data.</string>
+    <string name="onboarding_honesty_title">Scientific honesty</string>
+    <string name="onboarding_honesty_body">Every indicator is reported with its sample size and confidence interval. When there is not enough data, no misleading number is shown. One session does not establish a stable trait.</string>
+    <string name="onboarding_rights_title">Your rights</string>
+    <string name="onboarding_rights_body">Taking part is voluntary. You can leave a session at any time. Data saved before you leave is kept. This app is for adults aged 18 and over. Research publication requires ethics review.</string>
+    <string name="onboarding_consent_checkbox">I read the text above and agree to take part.</string>
+    <string name="onboarding_accept">Start</string>
+</resources>

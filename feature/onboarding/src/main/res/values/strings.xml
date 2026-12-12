@@ -1,0 +1,14 @@
+<resources>
+    <string name="onboarding_title">OBSERVER</string>
+    <string name="onboarding_tagline">واقعیت را نمی‌بینی؛ آن را تفسیر می‌کنی.</string>
+    <string name="onboarding_purpose_title">هدف این برنامه</string>
+    <string name="onboarding_purpose_body">OBSERVER یک ابزار اندازه‌گیری شناختی است. در آزمایش‌های کنترل‌شده شرکت می‌کنی و پس از هر جلسه، توضیح می‌بینی که آن آزمایش چه چیزی را اندازه گرفت و چه چیزی را نه. این برنامه آزمون هوش، آزمون شخصیت یا ابزار تشخیص پزشکی نیست.</string>
+    <string name="onboarding_data_title">داده‌ها</string>
+    <string name="onboarding_data_body">پاسخ‌ها، زمان واکنش و مشخصات دستگاه فقط روی همین دستگاه ذخیره می‌شوند. هیچ حسابی لازم نیست و داده‌ها به‌طور خودکار به اینترنت فرستاده نمی‌شوند. می‌توانی داده‌ها را بیرون ببری یا حذف کنی.</string>
+    <string name="onboarding_honesty_title">صداقت علمی</string>
+    <string name="onboarding_honesty_body">هر شاخص با تعداد نمونه و بازه اطمینان گزارش می‌شود. اگر داده کافی نباشد، عدد گمراه‌کننده نمایش داده نمی‌شود. نتایج یک جلسه، ویژگی پایدار تو را ثابت نمی‌کنند.</string>
+    <string name="onboarding_rights_title">حقوق تو</string>
+    <string name="onboarding_rights_body">شرکت در این آزمایش‌ها اختیاری است. هر زمان می‌توانی جلسه را رها کنی. داده‌های پیش از رها کردن حفظ می‌شوند. این برنامه برای بزرگسالان ۱۸ سال و بالاتر است. برای انتشار پژوهش، بازبینی اخلاقی لازم است.</string>
+    <string name="onboarding_consent_checkbox">متن بالا را خواندم و با شرکت در آزمایش‌ها موافقم.</string>
+    <string name="onboarding_accept">شروع</string>
+</resources>

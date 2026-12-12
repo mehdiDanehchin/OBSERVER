@@ -1,0 +1,18 @@
+<resources>
+    <string name="home_tagline">واقعیت را نمی‌بینی؛ آن را تفسیر می‌کنی.</string>
+    <string name="home_domains_title">حوزه‌های شناختی</string>
+    <string name="home_perception_title">ادراک</string>
+    <string name="home_perception_body">چگونه اطلاعات حسی دریافت، فیلتر و تفسیر می‌شود. آزمون استروپ اکنون در دسترس است.</string>
+    <string name="home_reasoning_title">استدلال</string>
+    <string name="home_decision_title">تصمیم‌گیری</string>
+    <string name="home_memory_title">حافظه</string>
+    <string name="home_soon">به‌زودی</string>
+    <string name="home_experiment_title">آزمون استروپ</string>
+    <string name="home_experiment_body">در این آزمایش، رنگ جوهر واژه‌ها را انتخاب می‌کنی. زمان واکنش و دقت پاسخ اندازه‌گیری می‌شود. حدود ۱۰ تا ۱۲ دقیقه طول می‌کشد.</string>
+    <string name="home_resume_title">جلسه نیمه‌تمام</string>
+    <string name="home_resume_body">یک جلسه ذخیره‌شده وجود دارد (%1$d بار از سر گرفته شده). می‌توانی از کوشش بعدی ادامه دهی.</string>
+    <string name="home_resume_button">ادامه جلسه</string>
+    <string name="home_start">شروع جلسه جدید</string>
+    <string name="home_history">تاریخچه جلسه‌ها</string>
+    <string name="home_settings">تنظیمات و درباره</string>
+</resources>
