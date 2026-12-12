@@ -135,6 +135,67 @@ class VisualSearchAnalysisTest {
     }
 
     @Test
+    fun exclusionsAccountForEveryMainTrial() {
+        val data = exactDataset().toMutableList()
+        data += response(VisualSearchProtocol.PRESENT, 6, 500.0, 2000, correct = false)
+        data += response(VisualSearchProtocol.PRESENT, 12, 150.0, 2001)
+        data += response(VisualSearchProtocol.ABSENT, 18, 5_000.0, 2002)
+        data += response(VisualSearchProtocol.ABSENT, 6, 600.0, 2003, payload = "broken")
+        data += response(VisualSearchProtocol.PRESENT, 18, 600.0, 2004, validity = ResponseValidity.INVALID)
+        val metrics = VisualSearchAnalysis.analyze(data, protocol)
+        val e = metrics.exclusions
+
+        // Every main trial lands in exactly one RT bucket or is invalid.
+        assertEquals(
+            metrics.mainTrialsPresented,
+            metrics.validRtCount + e.incorrect + e.tooFast + e.tooSlow + e.missingPayload + e.invalid,
+        )
+        assertEquals(125, metrics.mainTrialsPresented)
+        assertEquals(120, metrics.validRtCount)
+        assertEquals(1, e.incorrect)
+        assertEquals(1, e.tooFast)
+        assertEquals(1, e.tooSlow)
+        assertEquals(1, e.missingPayload)
+        assertEquals(1, e.invalid)
+        assertEquals(124, metrics.correctCount)
+        assertEquals(124.0 / 125.0, metrics.accuracy!!, 1e-12)
+    }
+
+    @Test
+    fun accuracyKeepsAllMainTrialsWhileRtUsesValidOnly() {
+        val data = exactDataset().toMutableList()
+        data += response(VisualSearchProtocol.PRESENT, 12, 150.0, 3000)
+        data += response(VisualSearchProtocol.ABSENT, 12, 5_000.0, 3001)
+        val metrics = VisualSearchAnalysis.analyze(data, protocol)
+
+        // Accuracy denominator: every presented main trial, including RT exclusions.
+        assertEquals(122, metrics.mainTrialsPresented)
+        assertEquals(122, metrics.correctCount)
+        assertEquals(1.0, metrics.accuracy!!, 1e-12)
+        assertNotNull(metrics.accuracyCi)
+
+        // RT denominators: valid responses only.
+        assertEquals(120, metrics.validRtCount)
+        assertEquals(60, metrics.presentN)
+        assertEquals(60, metrics.absentN)
+        assertEquals(980.0, metrics.medianPresentMs!!, 1e-9)
+        assertEquals(1420.0, metrics.medianAbsentMs!!, 1e-9)
+        assertEquals(120, metrics.cells.sumOf { it.n })
+    }
+
+    @Test
+    fun excludedResponsesDoNotChangeCellMediansOrSlopes() {
+        val clean = VisualSearchAnalysis.analyze(exactDataset(), protocol)
+        val data = exactDataset().toMutableList()
+        data += response(VisualSearchProtocol.PRESENT, 6, 50.0, 4000)
+        data += response(VisualSearchProtocol.ABSENT, 18, 9_000.0, 4001)
+        val dirty = VisualSearchAnalysis.analyze(data, protocol)
+        assertEquals(clean.cells, dirty.cells)
+        assertEquals(clean.slopePresentMsPerItem, dirty.slopePresentMsPerItem)
+        assertEquals(clean.slopeAbsentMsPerItem, dirty.slopeAbsentMsPerItem)
+    }
+
+    @Test
     fun scoresComeFromTheDeclaredScoringVersion() {
         val metrics = VisualSearchAnalysis.analyze(exactDataset(), protocol)
         assertEquals(protocol.scoring.version.value, metrics.scoringVersion)

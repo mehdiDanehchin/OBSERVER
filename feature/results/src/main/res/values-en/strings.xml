@@ -6,6 +6,8 @@
     <string name="results_session_status">Status: %1$s · Started: %2$s</string>
     <string name="results_quality_title">Data quality</string>
     <string name="results_main_presented">Main-block trials</string>
+    <string name="results_correct_count">Correct responses (accuracy base)</string>
+    <string name="results_valid_rt">Valid reaction-time trials</string>
     <string name="results_saved_responses">Saved responses</string>
     <string name="results_incorrect">Incorrect responses (excluded from RT analysis)</string>
     <string name="results_too_fast">Reaction time under 150 ms</string>

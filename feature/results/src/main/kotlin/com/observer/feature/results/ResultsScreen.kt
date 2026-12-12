@@ -7,7 +7,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -106,6 +109,8 @@ fun ResultsScreen(
     val search = state.searchMetrics
 
     ObserverScreen {
+        // Edge-to-edge stays on; only the content moves below the status bar.
+        Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
         Spacer(Modifier.height(Spacing.sm.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             SectionTitle(stringResource(R.string.results_title))
@@ -158,6 +163,14 @@ fun ResultsScreen(
                         state.responses.size.toString(),
                     )
                     if (search != null) {
+                        LabelValueRow(
+                            stringResource(R.string.results_correct_count),
+                            search.correctCount.toString(),
+                        )
+                        LabelValueRow(
+                            stringResource(R.string.results_valid_rt),
+                            search.validRtCount.toString(),
+                        )
                         LabelValueRow(
                             stringResource(R.string.results_incorrect),
                             search.exclusions.incorrect.toString(),

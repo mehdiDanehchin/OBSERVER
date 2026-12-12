@@ -37,6 +37,18 @@ layout string.
 
 ## Scoring
 
+Denominators are not shared:
+
+- Accuracy denominator: every presented main trial (120 in a full session). Correct
+  responses are counted even when their reaction time is outside the window.
+- Reaction-time denominator: main trials that are valid, correct, carry a readable layout
+  and fall inside 200–4000 ms. The results screen shows this count as valid
+  reaction-time trials.
+
+The exclusion counts and the valid count add up to the presented main trials. Each main
+response is counted once, in this order: invalid, incorrect, missing layout, too fast,
+too slow, valid.
+
 - Accuracy = correct / all main trials, with a 95% Wilson interval.
 - Reaction time window: 200–4000 ms. Incorrect, invalid, too fast and too slow responses
   are excluded from RT analysis and counted.

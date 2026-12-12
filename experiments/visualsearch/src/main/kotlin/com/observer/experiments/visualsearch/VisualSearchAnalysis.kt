@@ -29,6 +29,8 @@ data class SearchMetrics(
     val mainTrialsPresented: Int,
     val correctCount: Int,
     val accuracy: Double?,
+    /** Main trials that enter reaction-time analysis (after every exclusion). */
+    val validRtCount: Int,
     val accuracyCi: Interval?,
     val cells: List<SearchCellMetrics>,
     val medianPresentMs: Double?,
@@ -121,6 +123,7 @@ object VisualSearchAnalysis {
             mainTrialsPresented = main.size,
             correctCount = correct,
             accuracy = accuracy,
+            validRtCount = valid.size,
             accuracyCi = Statistics.wilson(correct, main.size, policy.confidenceLevel),
             cells = cells,
             medianPresentMs = Statistics.median(present.map { it.rt }),

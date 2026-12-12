@@ -6,6 +6,8 @@
     <string name="results_session_status">وضعیت: %1$s · شروع: %2$s</string>
     <string name="results_quality_title">کیفیت داده</string>
     <string name="results_main_presented">کوشش‌های بخش اصلی</string>
+    <string name="results_correct_count">پاسخ‌های درست (پایه دقت)</string>
+    <string name="results_valid_rt">کوشش‌های معتبر زمان واکنش</string>
     <string name="results_saved_responses">پاسخ‌های ذخیره‌شده</string>
     <string name="results_incorrect">پاسخ نادرست (از تحلیل زمان واکنش حذف شد)</string>
     <string name="results_too_fast">زمان واکنش زیر ۱۵۰ میلی‌ثانیه</string>
