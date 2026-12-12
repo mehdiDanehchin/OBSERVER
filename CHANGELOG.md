@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0 — M2 stage 1: protocol infrastructure
+
+Added:
+
+- `:core:protocol`: `ProtocolValidator` with explicit issue codes, `ProtocolHasher` with a
+  canonical SHA-256 format, and `SemanticVersion` parsing and comparison.
+- `:experiments:registry`: `ExperimentRegistry` with duplicate/version checks and
+  `ObserverExperiments.default()`, which registers P01 and its generator.
+- 31 tests for validation, hashing, versioning, registry rules and practice pause.
+
+Fixed:
+- Pause did nothing during practice and readiness; the engine now pauses in both blocks.
+- Status bars were not hidden when practice started; the effect now follows the phase.
+- Result rows clipped their values at 200% font scale; the label now yields space.
+
 ## 0.1.1 — M1 stabilization
 
 Added:

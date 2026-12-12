@@ -29,6 +29,8 @@ Implemented:
 - Persistent language selector (Persian default, English optional); the choice survives
   restarts and changes layout direction. Protocols and stimuli stay Persian.
 - Per-trial `droppedFrames` from a Choreographer frame sampler (diagnostic only).
+- Protocol infrastructure: schema validation, semantic versioning, canonical SHA-256
+  hashing and an experiment registry (P01 registered).
 - Compose UI tests for seven flows and a GitHub Actions CI workflow.
 
 Not implemented yet (see `docs/plan.md`): P02–P05, R01–R05, D01–D05, M01–M05, profile,
@@ -51,9 +53,9 @@ this network. See `docs/adr/0004-build-workarounds.md`.
 
 ```
 :app
-:core:model  :core:experiment  :core:measurement  (pure Kotlin/JVM)
+:core:model  :core:protocol  :core:experiment  :core:measurement  (pure Kotlin/JVM)
 :core:database  :core:datastore  :core:timing  :core:designsystem
-:experiments:stroop
+:experiments:stroop  :experiments:registry
 :feature:onboarding  :feature:home  :feature:runner
 :feature:results  :feature:history  :feature:settings
 ```
