@@ -49,6 +49,8 @@ class HomeViewModel(private val repository: SessionRepository) : ViewModel() {
 
     fun refresh() {
         viewModelScope.launch {
+            // No runner is active on the home screen, so any RUNNING row is stale.
+            repository.markInterruptedOlderThan(System.currentTimeMillis())
             val sessions = when (val result = repository.getSessions()) {
                 is ObserverResult.Success -> result.value
                 is ObserverResult.Failure -> emptyList()
@@ -90,6 +92,25 @@ fun HomeScreen(
         androidx.compose.foundation.layout.Column(
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
         ) {
+            if (state.interrupted != null) {
+                InfoCard {
+                    Text(
+                        stringResource(R.string.home_resume_title),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        stringResource(R.string.home_resume_body, state.interrupted!!.resumeCount),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(Spacing.sm.dp))
+                    QuietButton(
+                        text = stringResource(R.string.home_resume_button),
+                        onClick = { onResume(state.interrupted!!.sessionId.value) },
+                    )
+                }
+                Spacer(Modifier.height(Spacing.md.dp))
+            }
             SectionTitle(stringResource(R.string.home_domains_title))
             Spacer(Modifier.height(Spacing.sm.dp))
             InfoCard {
@@ -136,25 +157,6 @@ fun HomeScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (state.interrupted != null) {
-                Spacer(Modifier.height(Spacing.md.dp))
-                InfoCard {
-                    Text(
-                        stringResource(R.string.home_resume_title),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(
-                        stringResource(R.string.home_resume_body, state.interrupted!!.resumeCount),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(Spacing.sm.dp))
-                    QuietButton(
-                        text = stringResource(R.string.home_resume_button),
-                        onClick = { onResume(state.interrupted!!.sessionId.value) },
-                    )
-                }
-            }
         }
         Spacer(Modifier.height(Spacing.md.dp))
         PrimaryButton(stringResource(R.string.home_start), onStart)
