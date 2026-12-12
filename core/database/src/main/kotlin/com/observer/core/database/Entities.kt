@@ -1,5 +1,6 @@
 package com.observer.core.database
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -65,6 +66,7 @@ data class TrialResponseEntity(
     val droppedFrames: Int,
     val validity: String,
     val invalidityReason: String?,
+    @ColumnInfo(defaultValue = "''") val stimulusPayload: String = "",
 )
 
 @Entity(

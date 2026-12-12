@@ -7,7 +7,7 @@ import com.observer.core.experiment.ExperimentState
 import com.observer.core.experiment.SubmitResult
 import com.observer.core.experiment.TrialGenerator
 import com.observer.core.model.DeviceProfile
-import com.observer.core.model.ExperimentId
+import com.observer.core.model.ExperimentProtocol
 import com.observer.core.model.ExperimentSession
 import com.observer.core.model.InkColor
 import com.observer.core.model.MonoClock
@@ -20,7 +20,6 @@ import com.observer.core.model.TrialBlock
 import com.observer.core.model.TrialSpec
 import com.observer.core.timing.FrameSampler
 import com.observer.core.timing.FrameTimer
-import com.observer.experiments.stroop.StroopProtocol
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -48,6 +47,7 @@ enum class RunnerPhase {
 data class RunnerUiState(
     val phase: RunnerPhase = RunnerPhase.LOADING,
     val sessionId: String? = null,
+    val experimentId: String = "P01",
     val trial: TrialSpec? = null,
     val trialNumber: Int = 0,
     val totalInBlock: Int = 0,
@@ -69,10 +69,10 @@ class RunnerViewModel(
     private val participantId: String,
     private val deviceProfile: DeviceProfile,
     private val applicationVersion: String,
+    private val protocol: ExperimentProtocol,
     private val generator: TrialGenerator,
 ) : ViewModel() {
 
-    private val protocol = StroopProtocol.protocol
     private val _state = MutableStateFlow(RunnerUiState())
     val state: StateFlow<RunnerUiState> = _state.asStateFlow()
 
@@ -98,7 +98,7 @@ class RunnerViewModel(
         val newSession = ExperimentSession(
             sessionId = sessionId,
             participantId = ParticipantId(participantId),
-            experimentId = ExperimentId(StroopProtocol.EXPERIMENT_ID),
+            experimentId = protocol.experimentId,
             protocolVersion = protocol.protocolVersion,
             protocolHash = protocol.protocolHash,
             scoringVersion = protocol.scoring.version,
@@ -123,6 +123,7 @@ class RunnerViewModel(
                 _state.value = RunnerUiState(
                     phase = RunnerPhase.INSTRUCTIONS,
                     sessionId = sessionId.value,
+                    experimentId = protocol.experimentId.value,
                 )
                 startHeartbeat()
             }
@@ -153,6 +154,7 @@ class RunnerViewModel(
         _state.value = RunnerUiState(
             phase = mapPhase(restored.state, restored),
             sessionId = id,
+            experimentId = protocol.experimentId.value,
             trial = restored.currentTrial,
             trialNumber = restored.trialNumberInBlock(),
             totalInBlock = restored.blockTrials.size,
@@ -185,13 +187,16 @@ class RunnerViewModel(
         }
     }
 
-    fun answer(ink: InkColor, respondedAtNanos: Long) {
+    fun answer(ink: InkColor, respondedAtNanos: Long) = answerText(ink.name, respondedAtNanos)
+
+    /** Text answers are used by experiments without colour buttons, for example P02. */
+    fun answerText(answer: String, respondedAtNanos: Long) {
         if (_state.value.isSubmitting) return
         val current = engine ?: return
         // Stop the frame window before the answer is accepted so the count matches the trial.
         val sample = frameSampler?.stop()
         frameSampler = null
-        when (val result = current.submit(ink.name, respondedAtNanos)) {
+        when (val result = current.submit(answer, respondedAtNanos)) {
             is SubmitResult.Accepted -> {
                 sample?.let { current.setDroppedFrames(it.droppedFrames) }
                 _state.value = _state.value.copy(isSubmitting = true, error = null)

@@ -14,10 +14,12 @@ enum class ProtocolIssueCode {
     CONDITION_COUNT_INVALID,
     CONDITION_SUM_MISMATCH,
     MAX_RUN_INVALID,
+    PARAMETER_INVALID,
     SCORING_VERSION_INVALID,
     REACTION_BOUNDS_INVALID,
     MINIMUM_CORRECT_INVALID,
     MINIMUM_CORRECT_EXCEEDS_CONDITION,
+    CELL_MINIMUM_INVALID,
     BOOTSTRAP_INVALID,
     CONFIDENCE_INVALID,
     HASH_INVALID,
@@ -135,6 +137,17 @@ object ProtocolValidator {
                 ),
             )
         }
+        for ((key, value) in design.parameters) {
+            if (key.isBlank() || value.isBlank()) {
+                add(
+                    ProtocolIssue(
+                        ProtocolIssueCode.PARAMETER_INVALID,
+                        "design.parameters.$key",
+                        "parameter names and values must not be blank",
+                    ),
+                )
+            }
+        }
 
         val scoring = protocol.scoring
         if (!(scoring.reactionTimeMinMs >= 0.0) || scoring.reactionTimeMaxMs <= scoring.reactionTimeMinMs) {
@@ -165,6 +178,15 @@ object ProtocolValidator {
                     ),
                 )
             }
+        }
+        if (scoring.minimumValidPerCell < 0) {
+            add(
+                ProtocolIssue(
+                    ProtocolIssueCode.CELL_MINIMUM_INVALID,
+                    "scoring.minimumValidPerCell",
+                    "must be >= 0",
+                ),
+            )
         }
         if (scoring.bootstrapResamples < 0) {
             add(ProtocolIssue(ProtocolIssueCode.BOOTSTRAP_INVALID, "scoring.bootstrapResamples", "must be >= 0"))

@@ -6,6 +6,7 @@ import android.content.ContextWrapper
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
@@ -127,15 +129,29 @@ fun RunnerScreen(
         )
     }
 
+    val isSearch = state.experimentId == "P02"
     when (state.phase) {
         RunnerPhase.LOADING -> LoadingScreen()
-        RunnerPhase.INSTRUCTIONS -> InstructionsScreen(onStart = viewModel::beginPractice)
-        RunnerPhase.PRACTICE, RunnerPhase.READINESS, RunnerPhase.RUNNING -> StimulusScreen(
-            state = state,
-            onDrawn = viewModel::onStimulusDrawn,
-            onAnswer = viewModel::answer,
-            onPause = viewModel::pause,
-        )
+        RunnerPhase.INSTRUCTIONS -> if (isSearch) {
+            SearchInstructionsScreen(onStart = viewModel::beginPractice)
+        } else {
+            InstructionsScreen(onStart = viewModel::beginPractice)
+        }
+        RunnerPhase.PRACTICE, RunnerPhase.READINESS, RunnerPhase.RUNNING -> if (isSearch) {
+            SearchStimulusScreen(
+                state = state,
+                onDrawn = viewModel::onStimulusDrawn,
+                onAnswer = viewModel::answerText,
+                onPause = viewModel::pause,
+            )
+        } else {
+            StimulusScreen(
+                state = state,
+                onDrawn = viewModel::onStimulusDrawn,
+                onAnswer = viewModel::answer,
+                onPause = viewModel::pause,
+            )
+        }
         RunnerPhase.READY -> CountdownScreen(
             onFinished = viewModel::onCountdownFinished,
             onAbort = { showAbortDialog = true },
@@ -205,6 +221,139 @@ private fun InstructionsScreen(onStart: () -> Unit) {
         Spacer(Modifier.weight(1f))
         PrimaryButton(stringResource(R.string.runner_start_practice), onStart)
         Spacer(Modifier.height(Spacing.md.dp))
+    }
+}
+
+@Composable
+private fun SearchInstructionsScreen(onStart: () -> Unit) {
+    ObserverScreen {
+        Spacer(Modifier.height(Spacing.lg.dp))
+        Text(stringResource(R.string.runner_search_title), style = MaterialTheme.typography.headlineMedium)
+        Spacer(Modifier.height(Spacing.md.dp))
+        InfoCard {
+            Text(stringResource(R.string.runner_search_body), style = MaterialTheme.typography.bodyLarge)
+        }
+        Spacer(Modifier.height(Spacing.md.dp))
+        InfoCard {
+            Text(stringResource(R.string.runner_search_rule), style = MaterialTheme.typography.bodyMedium)
+        }
+        Spacer(Modifier.weight(1f))
+        PrimaryButton(stringResource(R.string.runner_start_practice), onStart)
+        Spacer(Modifier.height(Spacing.md.dp))
+    }
+}
+
+@Composable
+private fun SearchStimulusScreen(
+    state: RunnerUiState,
+    onDrawn: () -> Unit,
+    onAnswer: (String, Long) -> Unit,
+    onPause: () -> Unit,
+) {
+    val trial = state.trial
+    LaunchedEffect(state.phase, trial?.index) {
+        if (trial != null) onDrawn()
+    }
+    ObserverScreen {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = when (state.phase) {
+                    RunnerPhase.PRACTICE -> stringResource(R.string.runner_practice_badge)
+                    RunnerPhase.READINESS -> stringResource(R.string.runner_readiness_badge)
+                    else -> stringResource(R.string.runner_main_badge)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = stringResource(R.string.runner_trial_counter, state.trialNumber, state.totalInBlock),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TextButton(onClick = onPause, modifier = Modifier.testTag("pause_button")) {
+                Text(stringResource(R.string.runner_pause), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .testTag("stimulus_${trial?.index ?: -1}"),
+            contentAlignment = Alignment.Center,
+        ) {
+            val layout = trial?.stimulus?.search
+            if (layout != null) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val radius = size.minDimension * 0.032f
+                    for (item in layout.items) {
+                        drawCircle(
+                            color = if (item.isTarget) StimulusColors.red else StimulusColors.green,
+                            radius = radius,
+                            center = Offset(item.x * size.width, item.y * size.height),
+                        )
+                    }
+                }
+            }
+        }
+        Text(
+            stringResource(R.string.runner_search_find),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(Spacing.sm.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm.dp)) {
+            SearchAnswerButton(
+                label = stringResource(R.string.runner_search_present),
+                tag = "answer_PRESENT",
+                enabled = !state.isSubmitting,
+                modifier = Modifier.weight(1f),
+                onAnswer = onAnswer,
+            )
+            SearchAnswerButton(
+                label = stringResource(R.string.runner_search_absent),
+                tag = "answer_ABSENT",
+                enabled = !state.isSubmitting,
+                modifier = Modifier.weight(1f),
+                onAnswer = onAnswer,
+            )
+        }
+        Spacer(Modifier.height(Spacing.md.dp))
+    }
+}
+
+@Composable
+private fun SearchAnswerButton(
+    label: String,
+    tag: String,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    onAnswer: (String, Long) -> Unit,
+) {
+    val answer = if (tag == "answer_PRESENT") "PRESENT" else "ABSENT"
+    Surface(
+        modifier = modifier
+            .height(64.dp)
+            .testTag(tag)
+            .pointerInput(answer, enabled) {
+                if (!enabled) return@pointerInput
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    onAnswer(answer, down.uptimeMillis * 1_000_000)
+                }
+            },
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
+        }
     }
 }
 

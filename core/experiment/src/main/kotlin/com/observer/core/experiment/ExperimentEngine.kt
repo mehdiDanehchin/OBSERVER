@@ -171,6 +171,7 @@ class ExperimentEngine(
             droppedFrames = 0,
             validity = if (valid) ResponseValidity.VALID else ResponseValidity.INVALID,
             invalidityReason = if (valid) null else "negative reaction time",
+            stimulusPayload = trial.stimulus.search?.encode() ?: "",
         )
         pendingResponse = response
         log("submitted", trial.index.toString())

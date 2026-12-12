@@ -14,6 +14,10 @@ Package: `com.observer` · Persian-first (`fa-IR`, RTL), English secondary (`en-
 Implemented:
 
 - P01 Stroop protocol (12 practice + 8 readiness + 120 main trials, 60/60 conditions).
+- P02 visual search (8 practice + 4 readiness + 120 main trials; 60 present, 60 absent;
+  set sizes 6/12/18; 20 per cell), with median RT, accuracy and set-size slopes.
+- Experiment registry resolution in the runner; P01 keeps its stored-session hash and
+  scoring.
 - Generic, deterministic experiment engine with the mandated state machine.
 - Seeded trial generation: balance, maximum run of 3, no repeated stimulus tuple.
 - Two-phase response submission: persist first, then advance.
@@ -55,7 +59,7 @@ this network. See `docs/adr/0004-build-workarounds.md`.
 :app
 :core:model  :core:protocol  :core:experiment  :core:measurement  (pure Kotlin/JVM)
 :core:database  :core:datastore  :core:timing  :core:designsystem
-:experiments:stroop  :experiments:registry
+:experiments:stroop  :experiments:visualsearch  :experiments:registry
 :feature:onboarding  :feature:home  :feature:runner
 :feature:results  :feature:history  :feature:settings
 ```

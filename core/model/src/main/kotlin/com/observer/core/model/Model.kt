@@ -15,9 +15,56 @@ enum class InkColor {
     YELLOW,
 }
 
+/** One item of a visual-search array. Coordinates are fractions of the display area. */
+data class SearchItem(
+    val x: Float,
+    val y: Float,
+    val isTarget: Boolean,
+)
+
+/**
+ * The full search array shown on one trial. It is stored with the raw response, so the
+ * display can be reconstructed later without regenerating it from the seed.
+ */
+data class SearchLayout(
+    val setSize: Int,
+    val targetPresent: Boolean,
+    val items: List<SearchItem>,
+) {
+    fun encode(): String {
+        val itemText = items.joinToString(";") { item ->
+            "%.4f,%.4f,%d".format(java.util.Locale.US, item.x, item.y, if (item.isTarget) 1 else 0)
+        }
+        return "v1|size=$setSize|present=${if (targetPresent) 1 else 0}|items=$itemText"
+    }
+
+    companion object {
+        fun decode(text: String): SearchLayout? {
+            if (!text.startsWith("v1|")) return null
+            val parts = text.split('|')
+            if (parts.size != 4 || !parts[3].startsWith("items=")) return null
+            val setSize = parts[1].removePrefix("size=").toIntOrNull() ?: return null
+            val present = parts[2].removePrefix("present=") == "1"
+            val items = parts[3].removePrefix("items=").split(';').map { raw ->
+                val fields = raw.split(',')
+                if (fields.size != 3) return null
+                SearchItem(
+                    x = fields[0].toFloatOrNull() ?: return null,
+                    y = fields[1].toFloatOrNull() ?: return null,
+                    isTarget = fields[2] == "1",
+                )
+            }
+            if (items.size != setSize) return null
+            return SearchLayout(setSize, present, items)
+        }
+    }
+}
+
 data class Stimulus(
     val word: String,
     val ink: InkColor,
+    /** Set only for visual-search trials; null for Stroop. */
+    val search: SearchLayout? = null,
 )
 
 enum class TrialBlock {
@@ -65,6 +112,8 @@ data class TrialResponse(
     val droppedFrames: Int,
     val validity: ResponseValidity,
     val invalidityReason: String? = null,
+    /** Encoded search layout for P02; empty for experiments without one. */
+    val stimulusPayload: String = "",
 )
 
 data class DeviceProfile(

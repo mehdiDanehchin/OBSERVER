@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -28,7 +29,7 @@ import androidx.core.view.WindowCompat
 import com.observer.core.datastore.LanguageStore
 import com.observer.core.designsystem.ObserverTheme
 import com.observer.core.model.ExperimentId
-import com.observer.experiments.stroop.StroopTrialGenerator
+import com.observer.experiments.registry.ObserverExperiments
 import com.observer.feature.history.HistoryScreen
 import com.observer.feature.home.HomeScreen
 import com.observer.feature.onboarding.OnboardingScreen
@@ -99,6 +100,8 @@ private fun ObserverNavHost(
     onLanguageChanged: () -> Unit,
 ) {
     val navController = rememberNavController()
+    // One validated registry per screen lifetime; the runner never imports a protocol.
+    val experiments = remember { ObserverExperiments.default() }
     NavHost(
         navController = navController,
         startDestination = if (startOnboarding) "onboarding" else "home",
@@ -116,19 +119,27 @@ private fun ObserverNavHost(
         composable("home") {
             HomeScreen(
                 repository = graph.repository,
-                onStart = { navController.navigate("runner") },
-                onResume = { sessionId -> navController.navigate("runner?sessionId=$sessionId") },
+                onStart = { navController.navigate("runner?experimentId=P01") },
+                onStartSearch = { navController.navigate("runner?experimentId=P02") },
+                onResume = { sessionId, experimentId ->
+                    navController.navigate("runner?sessionId=$sessionId&experimentId=$experimentId")
+                },
                 onHistory = { navController.navigate("history") },
                 onSettings = { navController.navigate("settings") },
             )
         }
         composable(
-            route = "runner?sessionId={sessionId}",
-            arguments = listOf(navArgument("sessionId") { type = NavType.StringType; nullable = true; defaultValue = null }),
+            route = "runner?sessionId={sessionId}&experimentId={experimentId}",
+            arguments = listOf(
+                navArgument("sessionId") { type = NavType.StringType; nullable = true; defaultValue = null },
+                navArgument("experimentId") { type = NavType.StringType; nullable = true; defaultValue = "P01" },
+            ),
         ) { entry ->
             val sessionId = entry.arguments?.getString("sessionId")
+            val experimentId = entry.arguments?.getString("experimentId") ?: "P01"
             val factory = viewModelFactory {
                 initializer {
+                    val experiment = experiments.require(experimentId)
                     RunnerViewModel(
                         existingSessionId = sessionId,
                         repository = graph.repository,
@@ -137,7 +148,8 @@ private fun ObserverNavHost(
                         participantId = graph.participantId,
                         deviceProfile = graph.deviceProfile,
                         applicationVersion = graph.applicationVersion,
-                        generator = StroopTrialGenerator(),
+                        protocol = experiment.protocol,
+                        generator = experiment.generator,
                     )
                 }
             }

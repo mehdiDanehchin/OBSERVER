@@ -26,4 +26,10 @@
     <string name="runner_retry">تلاش دوباره</string>
     <string name="runner_error_title">آزمایش آغاز نشد</string>
     <string name="runner_exit">بازگشت به خانه</string>
+    <string name="runner_search_title">راهنمای جستجوی دیداری</string>
+    <string name="runner_search_body">در هر کوشش چند دایره نمایش داده می‌شود. اگر دایره قرمز وجود داشت «حاضر است» و اگر فقط دایره سبز بود «غایب است» را انتخاب کن.</string>
+    <string name="runner_search_rule">۸ کوشش تمرینی و ۴ کوشش آماده‌سازی انجام می‌شود. سپس ۱۲۰ کوشش اصلی با اندازه‌های مجموعه ۶، ۱۲ و ۱۸ آغاز می‌شود. در بخش اصلی بازخورد درستی نمایش داده نمی‌شود.</string>
+    <string name="runner_search_find">دایره قرمز را پیدا کن</string>
+    <string name="runner_search_present">حاضر است</string>
+    <string name="runner_search_absent">غایب است</string>
 </resources>

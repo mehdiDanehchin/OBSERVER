@@ -26,4 +26,10 @@
     <string name="runner_retry">Retry</string>
     <string name="runner_error_title">The task did not start</string>
     <string name="runner_exit">Back to home</string>
+    <string name="runner_search_title">Visual search instructions</string>
+    <string name="runner_search_body">Each trial shows a group of circles. If a red circle is present choose "Present"; if only green circles appear choose "Absent".</string>
+    <string name="runner_search_rule">There are 8 practice and 4 readiness trials. Then 120 main trials follow with set sizes 6, 12 and 18. No correctness feedback is shown in the main block.</string>
+    <string name="runner_search_find">Find the red circle</string>
+    <string name="runner_search_present">Present</string>
+    <string name="runner_search_absent">Absent</string>
 </resources>

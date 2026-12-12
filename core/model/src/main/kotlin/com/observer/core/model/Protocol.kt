@@ -22,6 +22,8 @@ data class DesignSpec(
     val mainTrialCount: Int,
     val conditionCounts: Map<String, Int>,
     val maxConsecutiveSameCondition: Int,
+    /** Extra design values, for example set sizes. Part of the protocol hash. */
+    val parameters: Map<String, String> = emptyMap(),
 )
 
 data class ScoringPolicy(
@@ -31,6 +33,8 @@ data class ScoringPolicy(
     val minimumCorrectTrialsPerCondition: Int,
     val bootstrapResamples: Int,
     val confidenceLevel: Double,
+    /** Minimum valid responses per condition-and-parameter cell. Zero means no cell rule. */
+    val minimumValidPerCell: Int = 0,
 )
 
 data class ExperimentProtocol(

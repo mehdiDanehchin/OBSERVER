@@ -62,6 +62,8 @@ dependencies {
     implementation(project(":core:timing"))
     implementation(project(":core:designsystem"))
     implementation(project(":experiments:stroop"))
+    implementation(project(":experiments:visualsearch"))
+    implementation(project(":experiments:registry"))
     implementation(project(":feature:onboarding"))
     implementation(project(":feature:home"))
     implementation(project(":feature:runner"))

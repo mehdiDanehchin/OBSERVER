@@ -68,7 +68,8 @@ class HomeViewModel(private val repository: SessionRepository) : ViewModel() {
 fun HomeScreen(
     repository: SessionRepository,
     onStart: () -> Unit,
-    onResume: (String) -> Unit,
+    onStartSearch: () -> Unit,
+    onResume: (String, String) -> Unit,
     onHistory: () -> Unit,
     onSettings: () -> Unit,
 ) {
@@ -106,7 +107,12 @@ fun HomeScreen(
                     Spacer(Modifier.height(Spacing.sm.dp))
                     QuietButton(
                         text = stringResource(R.string.home_resume_button),
-                        onClick = { onResume(state.interrupted!!.sessionId.value) },
+                        onClick = {
+                            onResume(
+                                state.interrupted!!.sessionId.value,
+                                state.interrupted!!.experimentId.value,
+                            )
+                        },
                     )
                 }
                 Spacer(Modifier.height(Spacing.md.dp))
@@ -160,6 +166,8 @@ fun HomeScreen(
         }
         Spacer(Modifier.height(Spacing.md.dp))
         PrimaryButton(stringResource(R.string.home_start), onStart)
+        Spacer(Modifier.height(Spacing.sm.dp))
+        QuietButton(stringResource(R.string.home_search_start), onStartSearch)
         Spacer(Modifier.height(Spacing.sm.dp))
         QuietButton(stringResource(R.string.home_history), onHistory)
         Spacer(Modifier.height(Spacing.sm.dp))

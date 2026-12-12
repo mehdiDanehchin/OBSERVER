@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.0 — M2 stage 2: registry integration and P02
+
+Added:
+
+- `:experiments:visualsearch`: P02 protocol, deterministic generator, scoring and tests.
+- P02 search screen (circle array, present/absent buttons) in the shared runner.
+- P02 results: accuracy, median RT, per-cell medians and set-size slopes with bootstrap CI.
+- Database schema v2 with `stimulusPayload`, a 1→2 migration and a migration test.
+- Home entry for the visual search task.
+
+Changed:
+- The runner resolves its protocol and generator from `ExperimentRegistry`; P01 parity is
+  covered by tests.
+- `DesignSpec.parameters` and `ScoringPolicy.minimumValidPerCell` are part of the protocol
+  hash.
+
 ## 0.2.0 — M2 stage 1: protocol infrastructure
 
 Added:

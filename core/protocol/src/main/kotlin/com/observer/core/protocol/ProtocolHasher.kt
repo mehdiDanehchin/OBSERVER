@@ -38,11 +38,15 @@ object ProtocolHasher {
             appendLine("main=${design.mainTrialCount}")
             appendLine(conditions)
             appendLine("maxRun=${design.maxConsecutiveSameCondition}")
+            for ((key, value) in design.parameters.entries.sortedBy { it.key }) {
+                appendLine("parameter.$key=$value")
+            }
             appendLine("scoring=${scoring.version.value}")
             appendLine("rtMin=${scoring.reactionTimeMinMs}")
             appendLine("rtMax=${scoring.reactionTimeMaxMs}")
             appendLine("minCorrect=${scoring.minimumCorrectTrialsPerCondition}")
             appendLine("bootstrap=${scoring.bootstrapResamples}")
+            appendLine("minCell=${scoring.minimumValidPerCell}")
             append("ci=${scoring.confidenceLevel}")
         }
     }

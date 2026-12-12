@@ -53,4 +53,19 @@
     <string name="results_seed">Random seed</string>
     <string name="results_device">Device</string>
     <string name="results_refresh_rate">Refresh rate</string>
+    <string name="results_too_fast_search">Reaction time under 200 ms</string>
+    <string name="results_too_slow_search">Reaction time over 4000 ms</string>
+    <string name="results_missing_payload">Trials without a valid stimulus record</string>
+    <string name="results_search_median_present">Median RT, target present</string>
+    <string name="results_search_median_absent">Median RT, target absent</string>
+    <string name="results_search_slope_present">Set-size slope, present</string>
+    <string name="results_search_slope_absent">Set-size slope, absent</string>
+    <string name="results_ci_slope">95%% confidence interval: %1$s to %2$s</string>
+    <string name="results_search_insufficient_body">At least 10 valid responses per cell (condition × set size) are needed for the slope.</string>
+    <string name="results_search_cells_title">Median RT per cell</string>
+    <string name="results_search_set_size">Set size</string>
+    <string name="results_search_present">Present</string>
+    <string name="results_search_absent">Absent</string>
+    <string name="results_search_interpretation">The present slope is %1$s and the absent slope is %2$s. The slope shows how much reaction time changed with each added item. One session does not establish a stable measure of attention.</string>
+    <string name="results_search_limitation">These results are valid only for this protocol version and this device. Item colour, size and spacing and the display refresh rate affect reaction time. These numbers are not a medical diagnosis or an intelligence measure. The Persian version of this task has no independent validation yet.</string>
 </resources>

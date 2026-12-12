@@ -171,6 +171,7 @@ internal fun TrialResponse.toEntity() = TrialResponseEntity(
     droppedFrames = droppedFrames,
     validity = validity.name,
     invalidityReason = invalidityReason,
+    stimulusPayload = stimulusPayload,
 )
 
 internal fun TrialResponseEntity.toModel() = TrialResponse(
@@ -189,4 +190,5 @@ internal fun TrialResponseEntity.toModel() = TrialResponse(
     droppedFrames = droppedFrames,
     validity = runCatching { ResponseValidity.valueOf(validity) }.getOrDefault(ResponseValidity.INVALID),
     invalidityReason = invalidityReason,
+    stimulusPayload = stimulusPayload,
 )

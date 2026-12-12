@@ -49,6 +49,9 @@ delete.
 | droppedFrames | INTEGER | Frames the display skipped while the stimulus was visible (diagnostic) |
 | validity | TEXT | `VALID`, `INVALID` |
 | invalidityReason | TEXT NULL | Reason |
+| stimulusPayload | TEXT | Encoded search array for P02 (`v1|size=…|present=…|items=…`); empty for P01 |
+
+Schema v2 adds `stimulusPayload` with default `''`. Migration 1→2 only adds the column.
 
 ## session_events
 
@@ -62,7 +65,7 @@ delete.
 
 Stable order: `session_id, trial_index, block, condition, stimulus_word, stimulus_ink,
 correct_answer, user_answer, is_correct, reaction_time_ms, presented_at_nanos,
-responded_at_nanos, dropped_frames, validity, invalidity_reason`.
+responded_at_nanos, dropped_frames, validity, invalidity_reason, stimulus_payload`.
 
 Encoding: UTF-8 with BOM, one row per trial. JSON export includes session metadata,
 protocol/scoring versions, device profile and all responses.

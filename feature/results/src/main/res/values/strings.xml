@@ -53,4 +53,19 @@
     <string name="results_seed">دانه تصادفی</string>
     <string name="results_device">دستگاه</string>
     <string name="results_refresh_rate">نرخ نوسازی</string>
+    <string name="results_too_fast_search">زمان واکنش زیر ۲۰۰ میلی‌ثانیه</string>
+    <string name="results_too_slow_search">زمان واکنش بالای ۴۰۰۰ میلی‌ثانیه</string>
+    <string name="results_missing_payload">کوشش بدون داده محرک معتبر</string>
+    <string name="results_search_median_present">میانه زمان واکنش، حاضر</string>
+    <string name="results_search_median_absent">میانه زمان واکنش، غایب</string>
+    <string name="results_search_slope_present">شیب اندازه مجموعه، حاضر</string>
+    <string name="results_search_slope_absent">شیب اندازه مجموعه، غایب</string>
+    <string name="results_ci_slope">بازه اطمینان ۹۵٪: %1$s تا %2$s</string>
+    <string name="results_search_insufficient_body">برای محاسبه شیب، حداقل ۱۰ پاسخ معتبر در هر خانه (شرط × اندازه مجموعه) لازم است.</string>
+    <string name="results_search_cells_title">میانه زمان واکنش در هر خانه</string>
+    <string name="results_search_set_size">اندازه مجموعه</string>
+    <string name="results_search_present">حاضر</string>
+    <string name="results_search_absent">غایب</string>
+    <string name="results_search_interpretation">شیب حاضر %1$s و شیب غایب %2$s است. شیب نشان می‌دهد با افزودن هر آیتم، زمان واکنش چقدر تغییر کرده است. یک جلسه، سنجه پایدار توجه تو را ثابت نمی‌کند.</string>
+    <string name="results_search_limitation">این نتایج فقط برای همین نسخه پروتکل و همین دستگاه معتبر است. رنگ، اندازه و فاصله آیتم‌ها و نرخ نوسازی نمایشگر بر زمان واکنش اثر می‌گذارند. این اعداد تشخیص پزشکی یا سنجه هوش نیستند. نسخه فارسی این آزمون هنوز اعتبارسنجی مستقل ندارد.</string>
 </resources>

@@ -30,6 +30,7 @@ class RoomExportService(
             "session_id", "trial_index", "block", "condition", "stimulus_word", "stimulus_ink",
             "correct_answer", "user_answer", "is_correct", "reaction_time_ms", "presented_at_nanos",
             "responded_at_nanos", "dropped_frames", "validity", "invalidity_reason",
+            "stimulus_payload",
         )
         file.outputStream().bufferedWriter(Charsets.UTF_8).use { writer ->
             writer.write("\uFEFF")
@@ -52,6 +53,7 @@ class RoomExportService(
                     response.droppedFrames.toString(),
                     response.validity,
                     response.invalidityReason ?: "",
+                    response.stimulusPayload,
                 )
                 writer.write(row.joinToString(",") { escapeCsv(it) })
                 writer.write("\n")
@@ -101,7 +103,8 @@ class RoomExportService(
                     .put("responded_at_nanos", response.respondedAtNanos)
                     .put("dropped_frames", response.droppedFrames)
                     .put("validity", response.validity)
-                    .put("invalidity_reason", response.invalidityReason ?: JSONObject.NULL),
+                    .put("invalidity_reason", response.invalidityReason ?: JSONObject.NULL)
+                    .put("stimulus_payload", response.stimulusPayload),
             )
         }
         root.put("responses", array)

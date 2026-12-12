@@ -16,5 +16,6 @@ dependencies {
     api(project(":core:experiment"))
     implementation(project(":core:protocol"))
     implementation(project(":experiments:stroop"))
+    implementation(project(":experiments:visualsearch"))
     testImplementation(libs.junit)
 }

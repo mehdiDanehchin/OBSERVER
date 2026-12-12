@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -27,7 +26,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -45,6 +43,8 @@ import com.observer.core.model.ExportService
 import com.observer.core.model.SessionRepository
 import com.observer.core.model.TrialBlock
 import com.observer.experiments.stroop.StroopProtocol
+import com.observer.experiments.visualsearch.SearchMetrics
+import com.observer.experiments.visualsearch.VisualSearchProtocol
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -103,6 +103,7 @@ fun ResultsScreen(
 
     val session = state.session
     val metrics = state.metrics
+    val search = state.searchMetrics
 
     ObserverScreen {
         Spacer(Modifier.height(Spacing.sm.dp))
@@ -122,7 +123,7 @@ fun ResultsScreen(
             QuietButton(stringResource(R.string.results_back), onBack)
             return@ObserverScreen
         }
-        if (session == null || metrics == null) return@ObserverScreen
+        if (session == null || (metrics == null && search == null)) return@ObserverScreen
 
         LazyColumn(modifier = Modifier.weight(1f)) {
             item {
@@ -150,101 +151,222 @@ fun ResultsScreen(
                 InfoCard {
                     LabelValueRow(
                         stringResource(R.string.results_main_presented),
-                        metrics.mainTrialsPresented.toString(),
+                        (metrics?.mainTrialsPresented ?: search!!.mainTrialsPresented).toString(),
                     )
                     LabelValueRow(
                         stringResource(R.string.results_saved_responses),
                         state.responses.size.toString(),
                     )
-                    LabelValueRow(
-                        stringResource(R.string.results_incorrect),
-                        metrics.exclusions.incorrect.toString(),
-                    )
-                    LabelValueRow(
-                        stringResource(R.string.results_too_fast),
-                        metrics.exclusions.tooFast.toString(),
-                    )
-                    LabelValueRow(
-                        stringResource(R.string.results_too_slow),
-                        metrics.exclusions.tooSlow.toString(),
-                    )
-                    LabelValueRow(
-                        stringResource(R.string.results_practice),
-                        metrics.exclusions.practice.toString(),
-                    )
+                    if (search != null) {
+                        LabelValueRow(
+                            stringResource(R.string.results_incorrect),
+                            search.exclusions.incorrect.toString(),
+                        )
+                        LabelValueRow(
+                            stringResource(R.string.results_too_fast_search),
+                            search.exclusions.tooFast.toString(),
+                        )
+                        LabelValueRow(
+                            stringResource(R.string.results_too_slow_search),
+                            search.exclusions.tooSlow.toString(),
+                        )
+                        LabelValueRow(
+                            stringResource(R.string.results_missing_payload),
+                            search.exclusions.missingPayload.toString(),
+                        )
+                        LabelValueRow(
+                            stringResource(R.string.results_practice),
+                            search.exclusions.practice.toString(),
+                        )
+                    } else {
+                        LabelValueRow(
+                            stringResource(R.string.results_incorrect),
+                            metrics!!.exclusions.incorrect.toString(),
+                        )
+                        LabelValueRow(
+                            stringResource(R.string.results_too_fast),
+                            metrics.exclusions.tooFast.toString(),
+                        )
+                        LabelValueRow(
+                            stringResource(R.string.results_too_slow),
+                            metrics.exclusions.tooSlow.toString(),
+                        )
+                        LabelValueRow(
+                            stringResource(R.string.results_practice),
+                            metrics.exclusions.practice.toString(),
+                        )
+                    }
                 }
             }
             item { Spacer(Modifier.height(Spacing.md.dp)) }
             item { SectionTitle(stringResource(R.string.results_indicators_title)) }
             item { Spacer(Modifier.height(Spacing.xs.dp)) }
-            item {
-                MetricCard(
-                    label = stringResource(R.string.results_accuracy),
-                    value = metrics.accuracy?.let { formatPercent(it) } ?: stringResource(R.string.results_insufficient),
-                    detail = metrics.accuracyCi?.let {
-                        stringResource(R.string.results_ci, formatPercent(it.lower), formatPercent(it.upper), metrics.mainTrialsPresented)
-                    },
-                )
+
+            if (metrics != null) {
+                item {
+                    MetricCard(
+                        label = stringResource(R.string.results_accuracy),
+                        value = metrics.accuracy?.let { formatPercent(it) } ?: stringResource(R.string.results_insufficient),
+                        detail = metrics.accuracyCi?.let {
+                            stringResource(R.string.results_ci, formatPercent(it.lower), formatPercent(it.upper), metrics.mainTrialsPresented)
+                        },
+                    )
+                }
+                item { Spacer(Modifier.height(Spacing.sm.dp)) }
+                item {
+                    MetricCard(
+                        label = stringResource(R.string.results_median_congruent),
+                        value = metrics.medianCongruentMs?.let { formatMs(it) } ?: "—",
+                        detail = stringResource(R.string.results_n, metrics.congruentN),
+                    )
+                }
+                item { Spacer(Modifier.height(Spacing.sm.dp)) }
+                item {
+                    MetricCard(
+                        label = stringResource(R.string.results_median_incongruent),
+                        value = metrics.medianIncongruentMs?.let { formatMs(it) } ?: "—",
+                        detail = stringResource(R.string.results_n, metrics.incongruentN),
+                    )
+                }
+                item { Spacer(Modifier.height(Spacing.sm.dp)) }
+                item {
+                    MetricCard(
+                        label = stringResource(R.string.results_delta),
+                        value = metrics.stroopDeltaMs?.let { formatMs(it) } ?: stringResource(R.string.results_insufficient),
+                        detail = metrics.stroopDeltaCi?.let {
+                            stringResource(R.string.results_ci_delta, formatMs(it.lower), formatMs(it.upper))
+                        } ?: stringResource(R.string.results_insufficient_body),
+                    )
+                }
+                item { Spacer(Modifier.height(Spacing.sm.dp)) }
+                item {
+                    MetricCard(
+                        label = stringResource(R.string.results_variability),
+                        value = metrics.madCongruentMs?.let { formatMs(it) } ?: "—",
+                        detail = stringResource(
+                            R.string.results_mad,
+                            metrics.madCongruentMs?.let { formatMs(it) } ?: "—",
+                            metrics.madIncongruentMs?.let { formatMs(it) } ?: "—",
+                        ),
+                    )
+                }
             }
-            item { Spacer(Modifier.height(Spacing.sm.dp)) }
-            item {
-                MetricCard(
-                    label = stringResource(R.string.results_median_congruent),
-                    value = metrics.medianCongruentMs?.let { formatMs(it) } ?: "—",
-                    detail = stringResource(R.string.results_n, metrics.congruentN),
-                )
+
+            if (search != null) {
+                item {
+                    MetricCard(
+                        label = stringResource(R.string.results_accuracy),
+                        value = search.accuracy?.let { formatPercent(it) } ?: stringResource(R.string.results_insufficient),
+                        detail = search.accuracyCi?.let {
+                            stringResource(R.string.results_ci, formatPercent(it.lower), formatPercent(it.upper), search.mainTrialsPresented)
+                        },
+                    )
+                }
+                item { Spacer(Modifier.height(Spacing.sm.dp)) }
+                item {
+                    MetricCard(
+                        label = stringResource(R.string.results_search_median_present),
+                        value = search.medianPresentMs?.let { formatMs(it) } ?: "—",
+                        detail = stringResource(R.string.results_n, search.presentN),
+                    )
+                }
+                item { Spacer(Modifier.height(Spacing.sm.dp)) }
+                item {
+                    MetricCard(
+                        label = stringResource(R.string.results_search_median_absent),
+                        value = search.medianAbsentMs?.let { formatMs(it) } ?: "—",
+                        detail = stringResource(R.string.results_n, search.absentN),
+                    )
+                }
+                item { Spacer(Modifier.height(Spacing.sm.dp)) }
+                item {
+                    MetricCard(
+                        label = stringResource(R.string.results_search_slope_present),
+                        value = search.slopePresentMsPerItem?.let { formatSlope(it) } ?: stringResource(R.string.results_insufficient),
+                        detail = search.slopePresentCi?.let {
+                            stringResource(R.string.results_ci_slope, formatSlope(it.lower), formatSlope(it.upper))
+                        } ?: stringResource(R.string.results_search_insufficient_body),
+                    )
+                }
+                item { Spacer(Modifier.height(Spacing.sm.dp)) }
+                item {
+                    MetricCard(
+                        label = stringResource(R.string.results_search_slope_absent),
+                        value = search.slopeAbsentMsPerItem?.let { formatSlope(it) } ?: stringResource(R.string.results_insufficient),
+                        detail = search.slopeAbsentCi?.let {
+                            stringResource(R.string.results_ci_slope, formatSlope(it.lower), formatSlope(it.upper))
+                        } ?: stringResource(R.string.results_search_insufficient_body),
+                    )
+                }
+                item { Spacer(Modifier.height(Spacing.md.dp)) }
+                item { SectionTitle(stringResource(R.string.results_search_cells_title)) }
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xs.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(stringResource(R.string.results_condition), style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.results_search_set_size), style = MaterialTheme.typography.bodySmall)
+                        Text("n", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.results_rt_column), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                items(search.cells) { cell ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            stringResource(
+                                if (cell.condition == VisualSearchProtocol.PRESENT) R.string.results_search_present
+                                else R.string.results_search_absent,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        Text(cell.setSize.toString(), style = MaterialTheme.typography.bodySmall)
+                        Text(cell.n.toString(), style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            cell.medianRtMs?.let { formatMs(it) } ?: "—",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+                }
             }
-            item { Spacer(Modifier.height(Spacing.sm.dp)) }
-            item {
-                MetricCard(
-                    label = stringResource(R.string.results_median_incongruent),
-                    value = metrics.medianIncongruentMs?.let { formatMs(it) } ?: "—",
-                    detail = stringResource(R.string.results_n, metrics.incongruentN),
-                )
-            }
-            item { Spacer(Modifier.height(Spacing.sm.dp)) }
-            item {
-                MetricCard(
-                    label = stringResource(R.string.results_delta),
-                    value = metrics.stroopDeltaMs?.let { formatMs(it) } ?: stringResource(R.string.results_insufficient),
-                    detail = metrics.stroopDeltaCi?.let {
-                        stringResource(R.string.results_ci_delta, formatMs(it.lower), formatMs(it.upper))
-                    } ?: stringResource(R.string.results_insufficient_body),
-                )
-            }
-            item { Spacer(Modifier.height(Spacing.sm.dp)) }
-            item {
-                MetricCard(
-                    label = stringResource(R.string.results_variability),
-                    value = metrics.madCongruentMs?.let { formatMs(it) } ?: "—",
-                    detail = stringResource(
-                        R.string.results_mad,
-                        metrics.madCongruentMs?.let { formatMs(it) } ?: "—",
-                        metrics.madIncongruentMs?.let { formatMs(it) } ?: "—",
-                    ),
-                )
-            }
-            item { Spacer(Modifier.height(Spacing.md.dp)) }
-            item { SectionTitle(stringResource(R.string.results_distribution_title)) }
-            item {
-                DistributionPlot(
-                    congruent = state.responses
-                        .filter { it.block == TrialBlock.MAIN && it.isCorrect && it.condition == StroopProtocol.CONGRUENT }
-                        .mapNotNull { it.reactionTimeMs },
-                    incongruent = state.responses
-                        .filter { it.block == TrialBlock.MAIN && it.isCorrect && it.condition == StroopProtocol.INCONGRUENT }
-                        .mapNotNull { it.reactionTimeMs },
-                )
+
+            if (metrics != null) {
+                item { Spacer(Modifier.height(Spacing.md.dp)) }
+                item { SectionTitle(stringResource(R.string.results_distribution_title)) }
+                item {
+                    DistributionPlot(
+                        congruent = state.responses
+                            .filter { it.block == TrialBlock.MAIN && it.isCorrect && it.condition == StroopProtocol.CONGRUENT }
+                            .mapNotNull { it.reactionTimeMs },
+                        incongruent = state.responses
+                            .filter { it.block == TrialBlock.MAIN && it.isCorrect && it.condition == StroopProtocol.INCONGRUENT }
+                            .mapNotNull { it.reactionTimeMs },
+                    )
+                }
             }
             item { Spacer(Modifier.height(Spacing.md.dp)) }
             item { SectionTitle(stringResource(R.string.results_interpretation_title)) }
             item {
                 InfoCard {
                     Text(
-                        stringResource(
-                            R.string.results_interpretation_body,
-                            metrics.stroopDeltaMs?.let { formatMs(it) } ?: stringResource(R.string.results_insufficient),
-                        ),
+                        if (search != null) {
+                            stringResource(
+                                R.string.results_search_interpretation,
+                                search.slopePresentMsPerItem?.let { formatSlope(it) }
+                                    ?: stringResource(R.string.results_insufficient),
+                                search.slopeAbsentMsPerItem?.let { formatSlope(it) }
+                                    ?: stringResource(R.string.results_insufficient),
+                            )
+                        } else {
+                            stringResource(
+                                R.string.results_interpretation_body,
+                                metrics?.stroopDeltaMs?.let { formatMs(it) } ?: stringResource(R.string.results_insufficient),
+                            )
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -253,7 +375,9 @@ fun ResultsScreen(
             item {
                 LimitationCard(
                     title = stringResource(R.string.results_limitation_title),
-                    text = stringResource(R.string.results_limitation),
+                    text = stringResource(
+                        if (search != null) R.string.results_search_limitation else R.string.results_limitation,
+                    ),
                 )
             }
             item { Spacer(Modifier.height(Spacing.md.dp)) }
@@ -276,16 +400,18 @@ fun ResultsScreen(
                 ) {
                     Text(response.trialIndex.toString(), style = MaterialTheme.typography.bodySmall)
                     Text(
-                        stringResource(
-                            if (response.condition == StroopProtocol.CONGRUENT) R.string.results_congruent
-                            else R.string.results_incongruent,
-                        ),
+                        when {
+                            search != null -> stringResource(
+                                if (response.condition == VisualSearchProtocol.PRESENT) R.string.results_search_present
+                                else R.string.results_search_absent,
+                            )
+                            response.condition == StroopProtocol.CONGRUENT -> stringResource(R.string.results_congruent)
+                            else -> stringResource(R.string.results_incongruent)
+                        },
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Text(
-                        stringResource(
-                            if (response.isCorrect) R.string.results_yes else R.string.results_no,
-                        ),
+                        stringResource(if (response.isCorrect) R.string.results_yes else R.string.results_no),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Text(
@@ -380,6 +506,9 @@ private fun DistributionPlot(congruent: List<Double>, incongruent: List<Double>)
 // Isolation marks keep "448 ms" in reading order inside right-to-left Persian text.
 private fun formatMs(value: Double): String =
     "\u2066" + String.format(Locale.US, "%.0f ms", value) + "\u2069"
+
+private fun formatSlope(value: Double): String =
+    "\u2066" + String.format(Locale.US, "%.1f ms/item", value) + "\u2069"
 
 private fun formatPercent(value: Double): String =
     "\u2066" + String.format(Locale.US, "%.1f%%", value * 100) + "\u2069"

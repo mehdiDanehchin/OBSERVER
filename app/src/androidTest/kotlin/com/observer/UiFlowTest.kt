@@ -138,6 +138,40 @@ class UiFlowTest {
     }
 
     @Test
+    fun visualSearchRunsThroughTheSameEngine() {
+        launch().use {
+            acceptConsent()
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("آزمون جستجوی دیداری").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("آزمون جستجوی دیداری").performClick()
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("راهنمای جستجوی دیداری").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("شروع تمرین").performClick()
+            // 8 practice + 4 readiness trials, then the countdown and the main block.
+            for (index in 0 until 12) {
+                waitForStimulus(index)
+                composeRule.onNodeWithTag("answer_PRESENT").performClick()
+                composeRule.waitUntil(20_000) {
+                    composeRule.onAllNodesWithTag("stimulus_$index").fetchSemanticsNodes().isEmpty()
+                }
+            }
+            composeRule.waitUntil(20_000) {
+                composeRule.onAllNodesWithTag("stimulus_12").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithTag("pause_button").performClick()
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("آزمایش متوقف شد").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("ادامه").performClick()
+            composeRule.waitUntil(20_000) {
+                composeRule.onAllNodesWithTag("stimulus_12").fetchSemanticsNodes().isNotEmpty()
+            }
+        }
+    }
+
+    @Test
     fun completionToResults() {
         launch().use {
             acceptConsent()
