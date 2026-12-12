@@ -26,6 +26,7 @@
     <string name="results_distribution_title">توزیع زمان واکنش</string>
     <string name="results_interpretation_title">تفسیر</string>
     <string name="results_interpretation_body">اثر استروپ برابر تفاضل میانه زمان واکنش ناهمخوان و همخوان است: %1$s. این تفاضل نشان می‌دهد در این جلسه، شرط ناهمخوان چقدر کندتر از شرط همخوان بوده است. یک جلسه، اندازه پایدار کنترل شناختی تو را ثابت نمی‌کند.</string>
+    <string name="results_limitation_title">محدودیت تفسیر</string>
     <string name="results_limitation">این نتایج فقط برای همین نسخه پروتکل و همین دستگاه معتبر است. نرخ نوسازی نمایشگر و شرایط اندازه‌گیری بر زمان واکنش اثر می‌گذارند. این اعداد تشخیص پزشکی یا سنجه هوش نیستند. نسخه فارسی این آزمون هنوز اعتبارسنجی مستقل ندارد.</string>
     <string name="results_trials_title">جدول کوشش‌ها</string>
     <string name="results_metadata_title">اطلاعات پروتکل و دستگاه</string>
@@ -37,4 +38,19 @@
     <string name="results_delete_body">پاسخ‌ها و رکوردهای این جلسه برای همیشه حذف می‌شوند. این کار برگشت‌پذیر نیست.</string>
     <string name="results_delete_yes">حذف</string>
     <string name="results_delete_no">انصراف</string>
+    <string name="results_trial_index">کوشش</string>
+    <string name="results_condition">شرط</string>
+    <string name="results_correct_short">درست؟</string>
+    <string name="results_rt_column">RT (ms)</string>
+    <string name="results_congruent">همخوان</string>
+    <string name="results_incongruent">ناهمخوان</string>
+    <string name="results_yes">بله</string>
+    <string name="results_no">خیر</string>
+    <string name="results_distribution_caption">همخوان (بالا) و ناهمخوان (پایین) · محور: ۰ تا ۳۰۰۰ میلی‌ثانیه</string>
+    <string name="results_protocol">پروتکل</string>
+    <string name="results_scoring_version">نسخه امتیازدهی</string>
+    <string name="results_app_version">نسخه برنامه</string>
+    <string name="results_seed">دانه تصادفی</string>
+    <string name="results_device">دستگاه</string>
+    <string name="results_refresh_rate">نرخ نوسازی</string>
 </resources>

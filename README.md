@@ -26,10 +26,13 @@ Implemented:
 - Screens: onboarding/consent, home, instructions, practice, readiness, runner, pause,
   results, history, settings/about.
 - Dark and light themes, Vazirmatn font (SIL OFL), Persian and English string resources.
+- Persistent language selector (Persian default, English optional); the choice survives
+  restarts and changes layout direction. Protocols and stimuli stay Persian.
+- Per-trial `droppedFrames` from a Choreographer frame sampler (diagnostic only).
+- Compose UI tests for seven flows and a GitHub Actions CI workflow.
 
 Not implemented yet (see `docs/plan.md`): P02–P05, R01–R05, D01–D05, M01–M05, profile,
-trends, full CI pipeline, signed release, instrumentation/screenshot tests, device
-timing validation.
+trends, signed release, screenshots in CI, device timing validation.
 
 ## Build
 
@@ -38,6 +41,7 @@ Requirements: JDK 17, Android SDK platform 36, Gradle wrapper 9.4.1.
 ```bash
 ./gradlew :app:assembleDebug
 ./gradlew test
+./gradlew :app:connectedDebugAndroidTest   # needs a running emulator
 ```
 
 The build uses a public Google Maven mirror because `dl.google.com` is not reachable on

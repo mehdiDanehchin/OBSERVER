@@ -1,6 +1,8 @@
 package com.observer
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -9,9 +11,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -20,6 +24,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.NavType
+import androidx.core.view.WindowCompat
+import com.observer.core.datastore.LanguageStore
 import com.observer.core.designsystem.ObserverTheme
 import com.observer.core.model.ExperimentId
 import com.observer.experiments.stroop.StroopTrialGenerator
@@ -34,7 +40,12 @@ import com.observer.feature.settings.SettingsScreen
 class MainActivity : ComponentActivity() {
 
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(persianContext(newBase))
+        super.attachBaseContext(localizedContext(newBase, LanguageStore.read(newBase)))
+    }
+
+    /** Rebuilds the activity so the new language and text direction apply everywhere. */
+    private fun applyLanguageChange() {
+        recreate()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,12 +54,28 @@ class MainActivity : ComponentActivity() {
         setContent {
             val dark by graph.preferences.darkTheme.collectAsState(initial = true)
             val consent by graph.preferences.hasCurrentConsent.collectAsState(initial = null)
+            val view = LocalView.current
+            SideEffect {
+                val activity = view.context.findActivity() ?: return@SideEffect
+                val controller = WindowCompat.getInsetsController(activity.window, view)
+                // Light backgrounds need dark status and navigation icons.
+                controller.isAppearanceLightStatusBars = !dark
+                controller.isAppearanceLightNavigationBars = !dark
+            }
             ObserverTheme(darkTheme = dark) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     when (consent) {
                         null -> Box(Modifier.fillMaxSize())
-                        true -> ObserverNavHost(graph, startOnboarding = false)
-                        false -> ObserverNavHost(graph, startOnboarding = true)
+                        true -> ObserverNavHost(
+                            graph = graph,
+                            startOnboarding = false,
+                            onLanguageChanged = { applyLanguageChange() },
+                        )
+                        false -> ObserverNavHost(
+                            graph = graph,
+                            startOnboarding = true,
+                            onLanguageChanged = { applyLanguageChange() },
+                        )
                     }
                 }
             }
@@ -56,8 +83,21 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private fun Context.findActivity(): Activity? {
+    var current: Context = this
+    while (current is ContextWrapper) {
+        if (current is Activity) return current
+        current = current.baseContext
+    }
+    return null
+}
+
 @Composable
-private fun ObserverNavHost(graph: AppGraph, startOnboarding: Boolean) {
+private fun ObserverNavHost(
+    graph: AppGraph,
+    startOnboarding: Boolean,
+    onLanguageChanged: () -> Unit,
+) {
     val navController = rememberNavController()
     NavHost(
         navController = navController,
@@ -137,6 +177,7 @@ private fun ObserverNavHost(graph: AppGraph, startOnboarding: Boolean) {
                 preferences = graph.preferences,
                 appVersion = graph.applicationVersion,
                 onBack = { navController.popBackStack() },
+                onLanguageChanged = onLanguageChanged,
             )
         }
     }

@@ -166,6 +166,20 @@ class ExperimentEngineTest {
     }
 
     @Test
+    fun `pause works in the practice block and returns to practice`() {
+        val engine = engine()
+        engine.start()
+        engine.beginPractice()
+        engine.present(1_000_000_000L)
+        assertTrue(engine.pause())
+        assertEquals(ExperimentState.PAUSED, engine.state)
+        assertTrue(engine.resume())
+        assertTrue(engine.resumeRunning())
+        assertEquals(ExperimentState.PRACTICE, engine.state)
+        assertEquals(0, engine.currentTrial?.index)
+    }
+
+    @Test
     fun `restore replays persisted responses without creating new ones`() {
         val engine = engine()
         engine.start()

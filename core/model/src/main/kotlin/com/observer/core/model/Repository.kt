@@ -33,6 +33,9 @@ interface SessionRepository {
     suspend fun getResponses(sessionId: SessionId): ObserverResult<List<TrialResponse>>
     suspend fun getSessions(): ObserverResult<List<ExperimentSession>>
     suspend fun appendEvent(sessionId: SessionId, event: String, atEpochMillis: Long): ObserverResult<Unit>
+
+    /** Deletes every stored session and its trials. Used by test setup and the data reset flow. */
+    suspend fun deleteAllSessions(): ObserverResult<Unit>
 }
 
 interface ExportService {

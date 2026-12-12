@@ -44,6 +44,11 @@ class ObserverPreferences(private val context: Context) {
         context.dataStore.edit { it[Keys.darkTheme] = dark }
     }
 
+    /** Withdraws consent. The participant id and the stored sessions stay untouched. */
+    suspend fun clearConsent() {
+        context.dataStore.edit { it.remove(Keys.consentedVersion) }
+    }
+
     suspend fun ensureParticipantId(): String {
         var id: String? = null
         context.dataStore.edit {

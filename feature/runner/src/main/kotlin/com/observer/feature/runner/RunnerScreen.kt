@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -86,13 +87,18 @@ fun RunnerScreen(
         }
     }
 
-    DisposableEffect(view) {
+    // Keyed on the phase: the bars must hide when the practice block starts, not only
+    // when the screen first composes during instructions.
+    DisposableEffect(view, state.phase) {
         val activity = view.context.findActivity()
         activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val controller = activity?.window?.let { WindowCompat.getInsetsController(it, view) }
         controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        if (state.phase == RunnerPhase.RUNNING || state.phase == RunnerPhase.PRACTICE) {
+        val hideBars = state.phase == RunnerPhase.RUNNING || state.phase == RunnerPhase.PRACTICE
+        if (hideBars) {
             controller?.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            controller?.show(WindowInsetsCompat.Type.systemBars())
         }
         onDispose {
             activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -233,7 +239,7 @@ private fun StimulusScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            TextButton(onClick = onPause) {
+            TextButton(onClick = onPause, modifier = Modifier.testTag("pause_button")) {
                 Text(stringResource(R.string.runner_pause), style = MaterialTheme.typography.bodySmall)
             }
         }
@@ -245,6 +251,7 @@ private fun StimulusScreen(
                     fontSize = 76.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
+                    modifier = Modifier.testTag("stimulus_${trial.index}"),
                 )
             }
         }
@@ -297,6 +304,7 @@ private fun AnswerButton(
     Surface(
         modifier = modifier
             .height(64.dp)
+            .testTag("answer_${color.name}")
             .pointerInput(color, enabled) {
                 if (!enabled) return@pointerInput
                 awaitEachGesture {

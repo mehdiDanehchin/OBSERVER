@@ -54,6 +54,10 @@ interface ObserverDao {
     @Query("DELETE FROM experiment_sessions WHERE sessionId = :sessionId")
     suspend fun deleteSession(sessionId: String)
 
+    /** Removes every session; trial responses follow through the foreign-key cascade. */
+    @Query("DELETE FROM experiment_sessions")
+    suspend fun deleteAllSessions()
+
     /** Response and heartbeat land in one transaction, so a saved trial always has a heartbeat. */
     @Transaction
     suspend fun appendResponseAndHeartbeat(response: TrialResponseEntity, heartbeatAt: Long) {

@@ -11,4 +11,8 @@
     <string name="settings_claims_value">L0 — based on a published paradigm</string>
     <string name="settings_protocol">Protocol version</string>
     <string name="settings_scoring">Scoring version</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_fa">فارسی</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_note">The protocol itself does not change. Stroop words stay in Persian.</string>
 </resources>

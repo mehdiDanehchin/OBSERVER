@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.1.1 — M1 stabilization
+
+Added:
+
+- `FrameSampler` and `FrameDropCalculator`: per-trial dropped-frame count, with unit tests.
+- Persistent language selector in Settings (Persian default, English optional), applied
+  through `attachBaseContext`; layout direction changes with the language.
+- English strings for the result table, metadata labels and language selector.
+- Compose UI tests: consent → home → experiment, practice → readiness, pause → resume,
+  session recovery, completion → results.
+- GitHub Actions workflow: unit tests, debug build and lint.
+
+Changed:
+- Device profile locale now records the app language, not the system language.
+- Reaction times and percentages use bidi isolation so units keep their order in RTL.
+- Status and navigation bar icons follow the light/dark theme.
+
+Fixed:
+- `droppedFrames` was always 0; the frame window now starts at presentation and stops at
+  the answer.
+- English user could not reach English resources at runtime.
+- History status labels and the limitation-card title were hardcoded in Persian.
+- Units in Persian results reordered to `ms 448`; bidi isolation keeps `448 ms`.
+- Status bar icons were unreadable in the light theme.
+
 ## 0.1.0 — M1 Stroop vertical slice
 
 Added:
@@ -22,6 +47,5 @@ Changed:
 Known limitations:
 
 - Only P01 is implemented.
-- Dropped frames are not measured (field is 0).
-- No instrumentation, Compose UI, screenshot or timing-validation tests have been run.
-- No release signing or CI pipeline yet.
+- No screenshot or timing-validation tests have been run.
+- No release signing yet.

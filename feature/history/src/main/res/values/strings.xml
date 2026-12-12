@@ -6,4 +6,8 @@
     <string name="history_empty">هنوز جلسه‌ای ثبت نشده است.</string>
     <string name="history_open">مشاهده</string>
     <string name="history_responses">%1$d بار از سر گرفته شده</string>
+    <string name="history_status_completed">کامل</string>
+    <string name="history_status_aborted">نیمه‌تمام</string>
+    <string name="history_status_interrupted">متوقف‌شده</string>
+    <string name="history_status_running">در جریان</string>
 </resources>

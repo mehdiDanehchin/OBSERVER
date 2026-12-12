@@ -21,7 +21,7 @@
 | manufacturer, model | TEXT | Device identity |
 | androidApi | INTEGER | API level |
 | refreshRateHz | REAL | Display refresh rate |
-| locale, fontScale | TEXT/REAL | Configuration at session start |
+| locale, fontScale | TEXT/REAL | App language (`fa-IR`/`en`) and font scale at session start |
 | screenWidthPx, screenHeightPx | INTEGER | Display size in px |
 | lastHeartbeatAtEpochMillis | INTEGER | Last write time |
 | abortReason | TEXT NULL | Reason for abort |
@@ -46,7 +46,7 @@ delete.
 | reactionTimeMs | REAL NULL | Null only for invalid responses |
 | presentedAtNanos | INTEGER | Monotonic presentation timestamp |
 | respondedAtNanos | INTEGER | Monotonic response timestamp |
-| droppedFrames | INTEGER | Reserved; currently 0 |
+| droppedFrames | INTEGER | Frames the display skipped while the stimulus was visible (diagnostic) |
 | validity | TEXT | `VALID`, `INVALID` |
 | invalidityReason | TEXT NULL | Reason |
 

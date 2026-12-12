@@ -26,6 +26,7 @@
     <string name="results_distribution_title">Reaction time distribution</string>
     <string name="results_interpretation_title">Interpretation</string>
     <string name="results_interpretation_body">The Stroop effect is the difference between the median incongruent and congruent reaction times: %1$s. It shows how much slower the incongruent condition was in this session. One session does not establish a stable measure of cognitive control.</string>
+    <string name="results_limitation_title">Interpretation limit</string>
     <string name="results_limitation">These results are valid only for this protocol version and this device. Display refresh rate and measurement conditions affect reaction time. These numbers are not a medical diagnosis or an intelligence measure. The Persian version of this task has no independent validation yet.</string>
     <string name="results_trials_title">Trial table</string>
     <string name="results_metadata_title">Protocol and device details</string>
@@ -37,4 +38,19 @@
     <string name="results_delete_body">The responses and records of this session are deleted permanently. This cannot be undone.</string>
     <string name="results_delete_yes">Delete</string>
     <string name="results_delete_no">Cancel</string>
+    <string name="results_trial_index">Trial</string>
+    <string name="results_condition">Condition</string>
+    <string name="results_correct_short">Correct?</string>
+    <string name="results_rt_column">RT (ms)</string>
+    <string name="results_congruent">Congruent</string>
+    <string name="results_incongruent">Incongruent</string>
+    <string name="results_yes">Yes</string>
+    <string name="results_no">No</string>
+    <string name="results_distribution_caption">Congruent (top) and incongruent (bottom) · axis: 0 to 3000 ms</string>
+    <string name="results_protocol">Protocol</string>
+    <string name="results_scoring_version">Scoring version</string>
+    <string name="results_app_version">App version</string>
+    <string name="results_seed">Random seed</string>
+    <string name="results_device">Device</string>
+    <string name="results_refresh_rate">Refresh rate</string>
 </resources>

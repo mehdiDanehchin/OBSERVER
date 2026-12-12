@@ -18,6 +18,7 @@ import com.observer.core.model.SessionRepository
 import com.observer.core.model.SessionStatus
 import com.observer.core.model.TrialBlock
 import com.observer.core.model.TrialSpec
+import com.observer.core.timing.FrameSampler
 import com.observer.core.timing.FrameTimer
 import com.observer.experiments.stroop.StroopProtocol
 import kotlinx.coroutines.Job
@@ -82,6 +83,7 @@ class RunnerViewModel(
     private var session: ExperimentSession? = null
     private var heartbeatJob: Job? = null
     private var completedHandled = false
+    private var frameSampler: FrameSampler? = null
 
     init {
         viewModelScope.launch {
@@ -178,14 +180,20 @@ class RunnerViewModel(
         viewModelScope.launch {
             val timestamp = frameTimer.awaitFrameNanos()
             engine?.present(timestamp)
+            // Count frames only while the stimulus is on screen, from the presentation frame on.
+            frameSampler = FrameSampler(deviceProfile.refreshRateHz).also { it.start() }
         }
     }
 
     fun answer(ink: InkColor, respondedAtNanos: Long) {
         if (_state.value.isSubmitting) return
         val current = engine ?: return
+        // Stop the frame window before the answer is accepted so the count matches the trial.
+        val sample = frameSampler?.stop()
+        frameSampler = null
         when (val result = current.submit(ink.name, respondedAtNanos)) {
             is SubmitResult.Accepted -> {
+                sample?.let { current.setDroppedFrames(it.droppedFrames) }
                 _state.value = _state.value.copy(isSubmitting = true, error = null)
                 persist(result.response)
             }
@@ -195,8 +203,10 @@ class RunnerViewModel(
         }
     }
 
-    private fun persist(response: com.observer.core.model.TrialResponse) {
+    private fun persist(submitted: com.observer.core.model.TrialResponse) {
         val current = engine ?: return
+        // Read the pending response again: it may carry the frame-drop count added after submit.
+        val response = current.pendingResponse ?: submitted
         viewModelScope.launch {
             when (val result = repository.appendResponse(response)) {
                 is ObserverResult.Success -> {
@@ -222,6 +232,8 @@ class RunnerViewModel(
 
     fun pause() {
         val current = engine ?: return
+        frameSampler?.stop()
+        frameSampler = null
         if (current.pause()) refresh()
     }
 
@@ -232,6 +244,8 @@ class RunnerViewModel(
 
     fun abort() {
         val current = engine ?: return
+        frameSampler?.stop()
+        frameSampler = null
         val active = session ?: return
         if (!current.abort("user-abort")) return
         viewModelScope.launch {

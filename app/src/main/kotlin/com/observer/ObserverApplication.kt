@@ -8,6 +8,7 @@ import android.view.WindowManager
 import com.observer.core.database.ObserverDatabase
 import com.observer.core.database.RoomExportService
 import com.observer.core.database.RoomSessionRepository
+import com.observer.core.datastore.AppLanguage
 import com.observer.core.datastore.ObserverPreferences
 import com.observer.core.model.DeviceProfile
 import com.observer.core.model.ExportService
@@ -36,7 +37,9 @@ class AppGraph(context: Context) {
     @Volatile
     var participantId: String = "unknown"
 
-    val deviceProfile: DeviceProfile = buildDeviceProfile(appContext)
+    // Recomputed on each access so a language change is recorded with the next session.
+    val deviceProfile: DeviceProfile
+        get() = buildDeviceProfile(appContext)
 
     init {
         scope.launch {
@@ -59,7 +62,8 @@ class AppGraph(context: Context) {
                 model = Build.MODEL ?: "unknown",
                 androidApi = Build.VERSION.SDK_INT,
                 refreshRateHz = refreshRate,
-                locale = context.resources.configuration.locales[0].toLanguageTag(),
+                // Record the app language, not the system language: the interface can differ.
+                locale = com.observer.core.datastore.LanguageStore.read(context).tag,
                 fontScale = context.resources.configuration.fontScale,
                 screenWidthPx = metrics.widthPixels,
                 screenHeightPx = metrics.heightPixels,
@@ -78,9 +82,9 @@ class ObserverApplication : Application() {
     }
 }
 
-/** Forces the Persian locale and RTL layout as the product default. */
-fun persianContext(base: Context): Context {
-    val locale = java.util.Locale("fa", "IR")
+/** Applies the selected interface language, including text direction (RTL for Persian). */
+fun localizedContext(base: Context, language: AppLanguage): Context {
+    val locale = java.util.Locale.forLanguageTag(language.tag)
     val configuration = Configuration(base.resources.configuration)
     configuration.setLocale(locale)
     configuration.setLayoutDirection(locale)

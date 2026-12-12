@@ -6,4 +6,8 @@
     <string name="history_empty">No session has been saved yet.</string>
     <string name="history_open">Open</string>
     <string name="history_responses">Resumed %1$d times</string>
+    <string name="history_status_completed">Completed</string>
+    <string name="history_status_aborted">Ended early</string>
+    <string name="history_status_interrupted">Interrupted</string>
+    <string name="history_status_running">Running</string>
 </resources>

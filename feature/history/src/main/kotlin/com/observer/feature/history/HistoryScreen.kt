@@ -96,7 +96,7 @@ fun HistoryScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "${session.experimentId.value} · ${statusLabel(session.status.name)}",
+                                text = "${session.experimentId.value} · ${stringResource(statusRes(session.status.name))}",
                                 style = MaterialTheme.typography.titleMedium,
                             )
                             TextButton(onClick = { onOpen(session.sessionId.value) }) {
@@ -121,11 +121,11 @@ fun HistoryScreen(
     }
 }
 
-private fun statusLabel(status: String): String = when (status) {
-    "COMPLETED" -> "کامل"
-    "ABORTED" -> "نیمه‌تمام"
-    "INTERRUPTED" -> "متوقف‌شده"
-    else -> "در جریان"
+private fun statusRes(status: String): Int = when (status) {
+    "COMPLETED" -> R.string.history_status_completed
+    "ABORTED" -> R.string.history_status_aborted
+    "INTERRUPTED" -> R.string.history_status_interrupted
+    else -> R.string.history_status_running
 }
 
 private fun formatDate(epochMillis: Long): String =

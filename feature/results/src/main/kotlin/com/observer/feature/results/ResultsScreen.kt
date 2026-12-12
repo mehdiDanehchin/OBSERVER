@@ -251,7 +251,10 @@ fun ResultsScreen(
             }
             item { Spacer(Modifier.height(Spacing.md.dp)) }
             item {
-                LimitationCard(stringResource(R.string.results_limitation))
+                LimitationCard(
+                    title = stringResource(R.string.results_limitation_title),
+                    text = stringResource(R.string.results_limitation),
+                )
             }
             item { Spacer(Modifier.height(Spacing.md.dp)) }
             item { SectionTitle(stringResource(R.string.results_trials_title)) }
@@ -260,10 +263,10 @@ fun ResultsScreen(
                     modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xs.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text("کوشش", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("شرط", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("درست؟", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("RT (ms)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.results_trial_index), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.results_condition), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.results_correct_short), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.results_rt_column), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             items(state.responses) { response ->
@@ -273,11 +276,16 @@ fun ResultsScreen(
                 ) {
                     Text(response.trialIndex.toString(), style = MaterialTheme.typography.bodySmall)
                     Text(
-                        if (response.condition == StroopProtocol.CONGRUENT) "همخوان" else "ناهمخوان",
+                        stringResource(
+                            if (response.condition == StroopProtocol.CONGRUENT) R.string.results_congruent
+                            else R.string.results_incongruent,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Text(
-                        if (response.isCorrect) "بله" else "خیر",
+                        stringResource(
+                            if (response.isCorrect) R.string.results_yes else R.string.results_no,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Text(
@@ -291,15 +299,15 @@ fun ResultsScreen(
             item { SectionTitle(stringResource(R.string.results_metadata_title)) }
             item {
                 InfoCard {
-                    LabelValueRow("پروتکل", "${session.protocolVersion.value} / ${session.protocolHash.value.take(12)}")
-                    LabelValueRow("نسخه امتیازدهی", session.scoringVersion.value)
-                    LabelValueRow("نسخه برنامه", session.applicationVersion)
-                    LabelValueRow("دانه تصادفی", session.randomSeed.toString())
+                    LabelValueRow(stringResource(R.string.results_protocol), "${session.protocolVersion.value} / ${session.protocolHash.value.take(12)}")
+                    LabelValueRow(stringResource(R.string.results_scoring_version), session.scoringVersion.value)
+                    LabelValueRow(stringResource(R.string.results_app_version), session.applicationVersion)
+                    LabelValueRow(stringResource(R.string.results_seed), session.randomSeed.toString())
                     LabelValueRow(
-                        "دستگاه",
+                        stringResource(R.string.results_device),
                         "${session.device.manufacturer} ${session.device.model} · API ${session.device.androidApi}",
                     )
-                    LabelValueRow("نرخ نوسازی", "${session.device.refreshRateHz} Hz")
+                    LabelValueRow(stringResource(R.string.results_refresh_rate), "${session.device.refreshRateHz} Hz")
                 }
             }
             item { Spacer(Modifier.height(Spacing.md.dp)) }
@@ -363,15 +371,18 @@ private fun DistributionPlot(congruent: List<Double>, incongruent: List<Double>)
         }
     }
     Text(
-        "همخوان (بالا) و ناهمخوان (پایین) · محور: ۰ تا ۳۰۰۰ میلی‌ثانیه",
+        stringResource(R.string.results_distribution_caption),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
-private fun formatMs(value: Double): String = String.format(Locale.US, "%.0f ms", value)
+// Isolation marks keep "448 ms" in reading order inside right-to-left Persian text.
+private fun formatMs(value: Double): String =
+    "\u2066" + String.format(Locale.US, "%.0f ms", value) + "\u2069"
 
-private fun formatPercent(value: Double): String = String.format(Locale.US, "%.1f%%", value * 100)
+private fun formatPercent(value: Double): String =
+    "\u2066" + String.format(Locale.US, "%.1f%%", value * 100) + "\u2069"
 
 private fun formatDate(epochMillis: Long): String {
     val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)

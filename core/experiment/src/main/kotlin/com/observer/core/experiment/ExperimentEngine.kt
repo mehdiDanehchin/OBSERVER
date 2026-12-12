@@ -195,7 +195,13 @@ class ExperimentEngine(
     }
 
     fun pause(): Boolean {
-        if (state != ExperimentState.RUNNING) return false
+        // The pause button is visible for practice and readiness too, so it must work there.
+        if (state != ExperimentState.PRACTICE &&
+            state != ExperimentState.READINESS &&
+            state != ExperimentState.RUNNING
+        ) {
+            return false
+        }
         lastPausedState = state
         state = ExperimentState.PAUSED
         presentedAtNanos = null

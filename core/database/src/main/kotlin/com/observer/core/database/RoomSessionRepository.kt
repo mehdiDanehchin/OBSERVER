@@ -87,6 +87,10 @@ class RoomSessionRepository(
         )
     }
 
+    override suspend fun deleteAllSessions(): ObserverResult<Unit> = execute {
+        dao.deleteAllSessions()
+    }
+
     private suspend fun <T> execute(block: suspend () -> T): ObserverResult<T> = try {
         ObserverResult.Success(block())
     } catch (error: SQLiteConstraintException) {

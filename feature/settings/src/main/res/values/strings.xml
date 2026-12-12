@@ -11,4 +11,8 @@
     <string name="settings_claims_value">L0 — بر پایه الگوی منتشرشده</string>
     <string name="settings_protocol">نسخه پروتکل</string>
     <string name="settings_scoring">نسخه امتیازدهی</string>
+    <string name="settings_language">زبان</string>
+    <string name="settings_language_fa">فارسی</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_note">زبان بخش پروتکل‌ها تغییر نمی‌کند. واژه‌های آزمون استروپ همیشه فارسی می‌مانند.</string>
 </resources>
