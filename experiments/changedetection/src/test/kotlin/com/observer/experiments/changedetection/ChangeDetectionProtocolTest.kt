@@ -29,4 +29,35 @@ class ChangeDetectionProtocolTest {
         assertEquals(60, p.design.conditionCounts[ChangeDetectionProtocol.CONDITION_NO_CHANGE])
         assertEquals(20, p.scoring.minimumValidPerCell)
     }
+
+    @Test
+    fun timingIsReadFromTheProtocol() {
+        val timing = ChangeDetectionProtocol.timing()
+        assertEquals(500L, timing.fixationMs)
+        assertEquals(250L, timing.encodingMs)
+        assertEquals(1000L, timing.retentionMs)
+        assertEquals(1_750L, timing.testOnsetMs)
+    }
+
+    @Test
+    fun changingATimingParameterChangesTheRuntimeSchedule() {
+        val modified = ChangeDetectionProtocol.protocol.let { p ->
+            p.copy(design = p.design.copy(parameters = p.design.parameters + ("fixationMs" to "800")))
+        }
+        val timing = ChangeDetectionProtocol.timing(modified)
+        assertEquals(800L, timing.fixationMs)
+        assertEquals(2_050L, timing.testOnsetMs)
+        assertTrue(ProtocolHasher.hash(modified) != ProtocolHasher.hash(ChangeDetectionProtocol.protocol))
+    }
+
+    @Test
+    fun kThresholdIsExplicitAndCoveredByTheHash() {
+        assertEquals(10, ChangeDetectionProtocol.kMinimumValidPerCell())
+        assertTrue(ChangeDetectionProtocol.protocol.design.parameters.containsKey("kMinimumValidPerCell"))
+        val stricter = ChangeDetectionProtocol.protocol.let { p ->
+            p.copy(design = p.design.copy(parameters = p.design.parameters + ("kMinimumValidPerCell" to "12")))
+        }
+        assertEquals(12, ChangeDetectionProtocol.kMinimumValidPerCell(stricter))
+        assertTrue(ProtocolHasher.hash(stricter) != ProtocolHasher.hash(ChangeDetectionProtocol.protocol))
+    }
 }

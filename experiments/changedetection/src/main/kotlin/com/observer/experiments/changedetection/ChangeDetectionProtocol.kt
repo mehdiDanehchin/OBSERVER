@@ -15,7 +15,7 @@ import com.observer.core.protocol.ProtocolHasher
 object ChangeDetectionProtocol {
 
     const val EXPERIMENT_ID = "P04"
-    const val PROTOCOL_VERSION = "1.0.0"
+    const val PROTOCOL_VERSION = "1.1.0"
     const val SCORING_VERSION = "1.0.0"
 
     const val CONDITION_CHANGE = "CHANGE"
@@ -29,6 +29,49 @@ object ChangeDetectionProtocol {
     const val MAIN_TRIALS = 120
     const val TRIALS_PER_CELL = 20
     const val TRIALS_PER_CONDITION = 60
+
+    /** Minimum valid trials per set size before Cowan's K is reported for that size. */
+    const val K_MINIMUM_VALID_PER_CELL = 10
+
+    /**
+     * Presentation timings, in milliseconds, read from the protocol. The runner must use
+     * these values so the executed procedure matches the hashed protocol.
+     *
+     * Sequence per trial: fixation [fixationMs] -> sample [encodingMs] -> retention
+     * [retentionMs] -> test array until the response.
+     */
+    data class Timing(
+        val fixationMs: Long,
+        val encodingMs: Long,
+        val retentionMs: Long,
+    ) {
+        init {
+            require(fixationMs >= 0) { "fixationMs must be >= 0" }
+            require(encodingMs > 0) { "encodingMs must be > 0" }
+            require(retentionMs >= 0) { "retentionMs must be >= 0" }
+        }
+
+        val testOnsetMs: Long get() = fixationMs + encodingMs + retentionMs
+    }
+
+    fun timing(protocol: ExperimentProtocol? = null): Timing {
+        val effective = protocol ?: ChangeDetectionProtocol.protocol
+        return Timing(
+            fixationMs = requireParameter(effective, "fixationMs"),
+            encodingMs = requireParameter(effective, "encodingMs"),
+            retentionMs = requireParameter(effective, "retentionMs"),
+        )
+    }
+
+    fun kMinimumValidPerCell(protocol: ExperimentProtocol? = null): Int {
+        val value = requireParameter(protocol ?: ChangeDetectionProtocol.protocol, "kMinimumValidPerCell")
+        require(value in 1..Int.MAX_VALUE.toLong()) { "kMinimumValidPerCell must be positive" }
+        return value.toInt()
+    }
+
+    private fun requireParameter(protocol: ExperimentProtocol, key: String): Long =
+        protocol.design.parameters[key]?.toLongOrNull()
+            ?: error("protocol ${protocol.protocolVersion.value} has no numeric parameter '$key'")
 
     private val protocolDraft = ExperimentProtocol(
         schemaVersion = 1,
@@ -53,6 +96,7 @@ object ChangeDetectionProtocol {
                 "encodingMs" to "250",
                 "retentionMs" to "1000",
                 "fixationMs" to "500",
+                "kMinimumValidPerCell" to K_MINIMUM_VALID_PER_CELL.toString(),
             ),
         ),
         scoring = ScoringPolicy(

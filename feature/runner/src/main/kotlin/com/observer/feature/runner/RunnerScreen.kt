@@ -530,23 +530,23 @@ private fun ChangeDetectionStimulusScreen(
     onPause: () -> Unit,
 ) {
     val trial = state.trial
-    var phase by remember(trial?.index) { mutableStateOf(0) } // 0 sample, 1 delay, 2 test
+    // 0 fixation, 1 sample, 2 retention, 3 test. Every duration comes from the protocol.
+    var phase by remember(trial?.index) { mutableStateOf(0) }
     LaunchedEffect(trial?.index) {
         phase = 0
         if (trial != null) {
-            kotlinx.coroutines.delay(250)
+            kotlinx.coroutines.delay(state.fixationMs)
             phase = 1
-            kotlinx.coroutines.delay(1000)
+            kotlinx.coroutines.delay(state.encodingMs)
             phase = 2
+            kotlinx.coroutines.delay(state.retentionMs)
+            phase = 3
             onDrawn()
         }
     }
     val layout = trial?.stimulus?.changeDetection
-    val cdColors = listOf(
-        Color(0xFFE5484D), Color(0xFF22C55E), Color(0xFF3B82F6), Color(0xFFEAB308),
-        Color(0xFFFF00FF), Color(0xFF00FFFF), Color(0xFFFF8C00), Color(0xFFFFFFFF),
-        Color(0xFF000000),
-    )
+    val cdColors = (layout?.palette ?: com.observer.core.model.ChangeDetectionPalette.DEFAULT)
+        .map { Color(it) }
     ObserverScreen {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -581,8 +581,8 @@ private fun ChangeDetectionStimulusScreen(
             if (layout != null) {
                 Canvas(Modifier.fillMaxSize()) {
                     val items = when (phase) {
-                        0 -> layout.sample
-                        2 -> layout.test
+                        1 -> layout.sample
+                        3 -> layout.test
                         else -> emptyList()
                     }
                     val side = (size.minDimension * 0.05f).coerceAtLeast(24.dp.toPx())
@@ -595,7 +595,7 @@ private fun ChangeDetectionStimulusScreen(
                             size = androidx.compose.ui.geometry.Size(side, side),
                         )
                     }
-                    if (phase == 1) {
+                    if (phase == 0 || phase == 2) {
                         // fixation cross
                         val cx = size.width / 2f
                         val cy = size.height / 2f
@@ -606,7 +606,7 @@ private fun ChangeDetectionStimulusScreen(
                 }
             }
         }
-        if (phase == 2) {
+        if (phase == 3) {
             Text(
                 stringResource(R.string.runner_cd_changed) + " / " + stringResource(R.string.runner_cd_unchanged),
                 style = MaterialTheme.typography.bodySmall,
@@ -623,7 +623,7 @@ private fun ChangeDetectionStimulusScreen(
                     .height(64.dp)
                     .testTag("answer_CHANGED")
                     .pointerInput(phase, state.isSubmitting) {
-                        if (phase != 2 || state.isSubmitting) return@pointerInput
+                        if (phase != 3 || state.isSubmitting) return@pointerInput
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
                             onAnswer("CHANGED", down.uptimeMillis * 1_000_000)
@@ -643,7 +643,7 @@ private fun ChangeDetectionStimulusScreen(
                     .height(64.dp)
                     .testTag("answer_UNCHANGED")
                     .pointerInput(phase, state.isSubmitting) {
-                        if (phase != 2 || state.isSubmitting) return@pointerInput
+                        if (phase != 3 || state.isSubmitting) return@pointerInput
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
                             onAnswer("UNCHANGED", down.uptimeMillis * 1_000_000)

@@ -58,6 +58,7 @@
     <string name="results_too_fast_search">زمان واکنش زیر ۲۰۰ میلی‌ثانیه</string>
     <string name="results_too_slow_search">زمان واکنش بالای ۴۰۰۰ میلی‌ثانیه</string>
     <string name="results_missing_payload">کوشش بدون داده محرک معتبر</string>
+    <string name="results_inconsistent_payload">کوشش با داده محرک ناسازگار (کنار گذاشته شد)</string>
     <string name="results_search_median_present">میانه زمان واکنش، حاضر</string>
     <string name="results_search_median_absent">میانه زمان واکنش، غایب</string>
     <string name="results_search_slope_present">شیب اندازه مجموعه، حاضر</string>

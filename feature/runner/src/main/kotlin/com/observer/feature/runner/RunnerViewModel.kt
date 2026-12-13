@@ -18,6 +18,7 @@ import com.observer.core.model.SessionRepository
 import com.observer.core.model.SessionStatus
 import com.observer.core.model.TrialBlock
 import com.observer.core.model.TrialSpec
+import com.observer.core.model.parameterLong
 import com.observer.core.timing.FrameSampler
 import com.observer.core.timing.FrameTimer
 import kotlinx.coroutines.Job
@@ -54,6 +55,10 @@ data class RunnerUiState(
     val savedResponses: Int = 0,
     val isSubmitting: Boolean = false,
     val error: String? = null,
+    /** P04 presentation timings in milliseconds, read from the protocol. Zero when unused. */
+    val fixationMs: Long = 0L,
+    val encodingMs: Long = 0L,
+    val retentionMs: Long = 0L,
 )
 
 sealed interface RunnerEffect {
@@ -75,6 +80,12 @@ class RunnerViewModel(
 
     private val _state = MutableStateFlow(RunnerUiState())
     val state: StateFlow<RunnerUiState> = _state.asStateFlow()
+
+    // P04 reads its presentation timings from the protocol so the executed procedure and
+    // the hashed protocol cannot drift apart. Other experiments leave these at zero.
+    private val protocolFixationMs: Long = protocol.design.parameterLong("fixationMs") ?: 0L
+    private val protocolEncodingMs: Long = protocol.design.parameterLong("encodingMs") ?: 0L
+    private val protocolRetentionMs: Long = protocol.design.parameterLong("retentionMs") ?: 0L
 
     private val _effects = MutableSharedFlow<RunnerEffect>()
     val effects: SharedFlow<RunnerEffect> = _effects
@@ -124,6 +135,9 @@ class RunnerViewModel(
                     phase = RunnerPhase.INSTRUCTIONS,
                     sessionId = sessionId.value,
                     experimentId = protocol.experimentId.value,
+                    fixationMs = protocolFixationMs,
+                    encodingMs = protocolEncodingMs,
+                    retentionMs = protocolRetentionMs,
                 )
                 startHeartbeat()
             }
@@ -159,6 +173,9 @@ class RunnerViewModel(
             trialNumber = restored.trialNumberInBlock(),
             totalInBlock = restored.blockTrials.size,
             savedResponses = restored.responses.size,
+            fixationMs = protocolFixationMs,
+            encodingMs = protocolEncodingMs,
+            retentionMs = protocolRetentionMs,
         )
         startHeartbeat()
     }

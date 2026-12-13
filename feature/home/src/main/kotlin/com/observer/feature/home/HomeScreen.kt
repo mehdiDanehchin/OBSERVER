@@ -70,6 +70,7 @@ fun HomeScreen(
     onStart: () -> Unit,
     onStartSearch: () -> Unit,
     onStartDetection: () -> Unit,
+    onStartChange: () -> Unit,
     onResume: (String, String) -> Unit,
     onHistory: () -> Unit,
     onSettings: () -> Unit,
@@ -171,6 +172,8 @@ fun HomeScreen(
         QuietButton(stringResource(R.string.home_search_start), onStartSearch)
         Spacer(Modifier.height(Spacing.sm.dp))
         QuietButton(stringResource(R.string.home_detection_start), onStartDetection)
+        Spacer(Modifier.height(Spacing.sm.dp))
+        QuietButton(stringResource(R.string.home_change_start), onStartChange)
         Spacer(Modifier.height(Spacing.sm.dp))
         QuietButton(stringResource(R.string.home_history), onHistory)
         Spacer(Modifier.height(Spacing.sm.dp))

@@ -32,6 +32,9 @@
     <string name="runner_search_find">Find the red circle</string>
     <string name="runner_search_present">Present</string>
     <string name="runner_search_absent">Absent</string>
+    <string name="runner_detection_title">Signal detection instructions</string>
+    <string name="runner_detection_body">Each trial shows a group of circles. If a red circle is present choose "Signal present"; if only green circles appear choose "Signal absent".</string>
+    <string name="runner_detection_rule">There are 12 practice and 8 readiness trials. Then 120 main trials follow with 12 items. No correctness feedback is shown in the main block.</string>
     <string name="runner_cd_title">Change detection instructions</string>
     <string name="runner_cd_body">A coloured array is shown briefly. After a short delay a second array appears. If you see a change choose "Changed"; otherwise choose "Unchanged".</string>
     <string name="runner_cd_rule">There are 12 practice and 8 readiness trials. Then 120 main trials follow with set sizes 4, 6 and 8. No correctness feedback is shown in the main block.</string>

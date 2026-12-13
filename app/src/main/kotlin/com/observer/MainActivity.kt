@@ -122,6 +122,7 @@ private fun ObserverNavHost(
                 onStart = { navController.navigate("runner?experimentId=P01") },
                 onStartSearch = { navController.navigate("runner?experimentId=P02") },
                 onStartDetection = { navController.navigate("runner?experimentId=P03") },
+                onStartChange = { navController.navigate("runner?experimentId=P04") },
                 onResume = { sessionId, experimentId ->
                     navController.navigate("runner?sessionId=$sessionId&experimentId=$experimentId")
                 },

@@ -1,6 +1,8 @@
 package com.observer.core.experiment
 
 import com.observer.core.model.CognitiveDomain
+import com.observer.core.model.ChangeDetectionItem
+import com.observer.core.model.ChangeDetectionLayout
 import com.observer.core.model.DesignSpec
 import com.observer.core.model.ExperimentId
 import com.observer.core.model.ExperimentProtocol
@@ -220,5 +222,54 @@ class ExperimentEngineTest {
             assertTrue(answered is SubmitResult.Accepted)
             engine.confirmAdvance()
         }
+    }
+
+    @Test
+    fun `change detection stimulus is persisted and the plain stimulus stays empty`() {
+        val layout = ChangeDetectionLayout(
+            setSize = 4,
+            changed = false,
+            changeIndex = -1,
+            sample = List(4) { ChangeDetectionItem(it * 0.1f, 0.5f, it) },
+            test = List(4) { ChangeDetectionItem(it * 0.1f, 0.5f, it) },
+        )
+        val withLayout = TrialSpec(
+            index = 0,
+            block = TrialBlock.PRACTICE,
+            condition = "A",
+            stimulus = Stimulus("", InkColor.RED, changeDetection = layout),
+            correctAnswer = "UNCHANGED",
+        )
+        val plain = withLayout.copy(index = 1, stimulus = Stimulus("", InkColor.RED))
+        // The engine validates that the trial list matches the protocol's block counts.
+        val base = testProtocol()
+        val protocol = base.copy(
+            design = base.design.copy(
+                practiceTrialCount = 2,
+                readinessTrialCount = 0,
+                mainTrialCount = 0,
+                conditionCounts = emptyMap(),
+            ),
+        )
+        val engine = ExperimentEngine(
+            protocol,
+            listOf(withLayout, plain),
+            FakeClock(),
+            SessionId("session-payload"),
+        )
+        assertTrue(engine.start())
+        assertTrue(engine.beginPractice())
+
+        val firstPresented = engine.present(1_000_000_000L)!!
+        val first = engine.submit("UNCHANGED", firstPresented + 400_000_000L)
+        val firstResponse = (first as SubmitResult.Accepted).response
+        assertTrue(firstResponse.stimulusPayload.startsWith("v2|size=4|"))
+        assertEquals(layout, ChangeDetectionLayout.decode(firstResponse.stimulusPayload))
+        engine.confirmAdvance()
+
+        val secondPresented = engine.present(2_000_000_000L)!!
+        val second = engine.submit("UNCHANGED", secondPresented + 400_000_000L)
+        val secondResponse = (second as SubmitResult.Accepted).response
+        assertEquals("", secondResponse.stimulusPayload)
     }
 }

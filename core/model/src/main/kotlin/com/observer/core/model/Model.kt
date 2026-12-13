@@ -68,8 +68,45 @@ data class ChangeDetectionItem(
 )
 
 /**
+ * The colour palette used by change-detection trials, in index order. The indices stored in
+ * [ChangeDetectionItem.color] point into this list.
+ *
+ * The palette is part of the exported payload (format v2), so an exported record can be
+ * rendered without the application. Format v1 records do not carry a palette; they always
+ * used exactly this list, so [DEFAULT] is the correct reconstruction for them.
+ */
+object ChangeDetectionPalette {
+    /** Opaque ARGB colours. Index order is part of the payload contract; never reorder. */
+    val DEFAULT: List<Int> = listOf(
+        0xFFE5484D.toInt(),
+        0xFF22C55E.toInt(),
+        0xFF3B82F6.toInt(),
+        0xFFEAB308.toInt(),
+        0xFFFF00FF.toInt(),
+        0xFF00FFFF.toInt(),
+        0xFFFF8C00.toInt(),
+        0xFFFFFFFF.toInt(),
+        0xFF000000.toInt(),
+    )
+
+    fun toHex(argb: Int): String = "%06X".format(java.util.Locale.US, argb and 0xFFFFFF)
+
+    fun parseHex(hex: String): Int? {
+        if (hex.length != 6) return null
+        val rgb = hex.toIntOrNull(16) ?: return null
+        if (rgb !in 0..0xFFFFFF) return null
+        return (0xFF000000.toInt()) or rgb
+    }
+}
+
+/**
  * The sample and test arrays shown on one change-detection trial. It is stored with the
  * raw response, so the display can be reconstructed later without regenerating it.
+ *
+ * Format history:
+ *  - v1: `v1|size|changed|changeIndex|sample|test`, colours are palette indices.
+ *  - v2: adds `palette=RRGGBB,...` so exported records carry the exact colours.
+ * v1 payloads decode with [ChangeDetectionPalette.DEFAULT], which is what they were shown with.
  */
 data class ChangeDetectionLayout(
     val setSize: Int,
@@ -77,18 +114,65 @@ data class ChangeDetectionLayout(
     val changeIndex: Int,
     val sample: List<ChangeDetectionItem>,
     val test: List<ChangeDetectionItem>,
+    val palette: List<Int> = ChangeDetectionPalette.DEFAULT,
 ) {
     fun encode(): String {
         fun arr(items: List<ChangeDetectionItem>): String =
             items.joinToString(";") { item ->
                 "%.4f,%.4f,%d".format(java.util.Locale.US, item.x, item.y, item.color)
             }
-        return "v1|size=$setSize|changed=${if (changed) 1 else 0}|changeIndex=$changeIndex|sample=${arr(sample)}|test=${arr(test)}"
+        val paletteText = palette.joinToString(",") { ChangeDetectionPalette.toHex(it) }
+        return "v2|size=$setSize|changed=${if (changed) 1 else 0}|changeIndex=$changeIndex|" +
+            "palette=$paletteText|sample=${arr(sample)}|test=${arr(test)}"
+    }
+
+    /**
+     * Returns null when the payload is internally consistent, otherwise a stable reason code.
+     * The analysis counts inconsistent records separately instead of letting them change scores.
+     */
+    fun validate(allowedSetSizes: Set<Int>? = null): String? {
+        if (setSize <= 0) return "setSize"
+        if (allowedSetSizes != null && setSize !in allowedSetSizes) return "setSize-not-in-protocol"
+        if (sample.size != setSize || test.size != setSize) return "item-count"
+        if (sample.map { it.x to it.y } != test.map { it.x to it.y }) return "positions"
+        if (palette.isEmpty()) return "palette-empty"
+        if (sample.any { it.color !in palette.indices } || test.any { it.color !in palette.indices }) return "color-index"
+        if (sample.map { it.color }.toSet().size != sample.size) return "duplicate-colors"
+        if (changed) {
+            if (changeIndex !in 0 until setSize) return "change-index"
+            val diffs = sample.indices.filter { sample[it].color != test[it].color }
+            if (diffs != listOf(changeIndex)) return "change-count"
+            if (test[changeIndex].color in sample.map { it.color }) return "change-reuses-color"
+        } else {
+            if (changeIndex != -1) return "change-index"
+            if (sample.map { it.color } != test.map { it.color }) return "unexpected-change"
+        }
+        return null
     }
 
     companion object {
-        fun decode(text: String): ChangeDetectionLayout? {
-            if (!text.startsWith("v1|")) return null
+        fun decode(text: String): ChangeDetectionLayout? = when {
+            text.startsWith("v1|") -> decodeV1(text)
+            text.startsWith("v2|") -> decodeV2(text)
+            else -> null
+        }
+
+        private fun parseArray(raw: String, setSize: Int, paletteSize: Int): List<ChangeDetectionItem>? {
+            if (raw.isEmpty()) return null
+            val items = raw.split(';').map { entry ->
+                val fields = entry.split(',')
+                if (fields.size != 3) return null
+                val x = fields[0].toFloatOrNull() ?: return null
+                val y = fields[1].toFloatOrNull() ?: return null
+                val color = fields[2].toIntOrNull() ?: return null
+                if (color !in 0 until paletteSize) return null
+                ChangeDetectionItem(x, y, color)
+            }
+            if (items.size != setSize) return null
+            return items
+        }
+
+        private fun decodeV1(text: String): ChangeDetectionLayout? {
             val parts = text.split('|')
             if (parts.size != 6) return null
             if (!parts[1].startsWith("size=")) return null
@@ -100,23 +184,32 @@ data class ChangeDetectionLayout(
             if (setSize <= 0) return null
             val changed = parts[2].removePrefix("changed=") == "1"
             val changeIndex = parts[3].removePrefix("changeIndex=").toIntOrNull() ?: return null
-            fun parseArray(raw: String): List<ChangeDetectionItem>? {
-                if (raw.isEmpty()) return null
-                val items = raw.split(';').map { entry ->
-                    val fields = entry.split(',')
-                    if (fields.size != 3) return null
-                    val x = fields[0].toFloatOrNull() ?: return null
-                    val y = fields[1].toFloatOrNull() ?: return null
-                    val color = fields[2].toIntOrNull() ?: return null
-                    if (color !in 0..8) return null
-                    ChangeDetectionItem(x, y, color)
-                }
-                if (items.size != setSize) return null
-                return items
+            val palette = ChangeDetectionPalette.DEFAULT
+            val sample = parseArray(parts[4].removePrefix("sample="), setSize, palette.size) ?: return null
+            val test = parseArray(parts[5].removePrefix("test="), setSize, palette.size) ?: return null
+            return ChangeDetectionLayout(setSize, changed, changeIndex, sample, test, palette)
+        }
+
+        private fun decodeV2(text: String): ChangeDetectionLayout? {
+            val parts = text.split('|')
+            if (parts.size != 7) return null
+            if (!parts[1].startsWith("size=")) return null
+            if (!parts[2].startsWith("changed=")) return null
+            if (!parts[3].startsWith("changeIndex=")) return null
+            if (!parts[4].startsWith("palette=")) return null
+            if (!parts[5].startsWith("sample=")) return null
+            if (!parts[6].startsWith("test=")) return null
+            val setSize = parts[1].removePrefix("size=").toIntOrNull() ?: return null
+            if (setSize <= 0) return null
+            val changed = parts[2].removePrefix("changed=") == "1"
+            val changeIndex = parts[3].removePrefix("changeIndex=").toIntOrNull() ?: return null
+            val palette = parts[4].removePrefix("palette=").split(',').map {
+                ChangeDetectionPalette.parseHex(it) ?: return null
             }
-            val sample = parseArray(parts[4].removePrefix("sample=")) ?: return null
-            val test = parseArray(parts[5].removePrefix("test=")) ?: return null
-            return ChangeDetectionLayout(setSize, changed, changeIndex, sample, test)
+            if (palette.isEmpty()) return null
+            val sample = parseArray(parts[5].removePrefix("sample="), setSize, palette.size) ?: return null
+            val test = parseArray(parts[6].removePrefix("test="), setSize, palette.size) ?: return null
+            return ChangeDetectionLayout(setSize, changed, changeIndex, sample, test, palette)
         }
     }
 }

@@ -1,7 +1,7 @@
 # P04 — Visual working memory change detection
 
-Status: **Implemented (Stage 4B).** Protocol 1.0.0 · Scoring 1.0.0 · Domain: memory · Evidence level: L0.
-Version: protocol 1.0.0 (draft) · Scoring 1.0.0 (draft) · Domain: memory · Evidence level: L0.
+Status: **Implemented (Stage 4D).** Protocol 1.1.0 · Scoring 1.0.0 · Domain: memory · Evidence level: L0.
+Version: protocol 1.1.0 · Scoring 1.0.0 · Domain: memory · Evidence level: L0.
 
 ---
 
@@ -574,4 +574,29 @@ Reported as:
 
 The four Stage 4A open questions are thereby resolved. No further open questions block
 implementation.
+
+---
+
+## Stage 4D amendments (protocol 1.1.0)
+
+- **Timings are executed as declared.** Each trial runs fixation 500 ms → sample 250 ms →
+  retention 1000 ms → test array until the response. The runner reads `fixationMs`,
+  `encodingMs` and `retentionMs` from `DesignSpec.parameters`; the fixation interval,
+  which earlier builds declared but did not run, is now part of the procedure.
+- **Protocol version 1.1.0.** The hash covers the timing parameters, the new
+  `kMinimumValidPerCell` threshold and the set sizes, so a change to any of them changes
+  the protocol identity.
+- **Payload format v2.** The stimulus record now carries the palette
+  (`palette=RRGGBB,...`), so an exported row can be rendered without the application.
+  v1 records still decode, using the canonical palette they were shown with.
+- **Payload integrity.** A record is inconsistent when the decoded array contradicts the
+  trial: `changed` disagrees with the condition, `changeIndex` is out of range, the item
+  count differs from the set size, sample and test positions differ, a change trial does
+  not have exactly one new colour, or a no-change trial differs. Such records are counted
+  in `inconsistentPayload` and excluded from accuracy, SDT and reaction times.
+- **Scoring contract.** `minimumCorrectTrialsPerCondition` is unused by P04;
+  `minimumValidPerCell` is applied per condition rather than per cell; accuracy keeps
+  invalid responses in the denominator exactly as P02/P03 do. These points are recorded
+  with recommendations in `docs/adr/0010-p04-protocol-scoring-payload.md`; no scoring rule
+  was changed on assumption.
 EOF

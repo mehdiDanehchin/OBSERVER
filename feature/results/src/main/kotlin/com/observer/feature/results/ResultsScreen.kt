@@ -159,7 +159,13 @@ fun ResultsScreen(
                 InfoCard {
                     LabelValueRow(
                         stringResource(R.string.results_main_presented),
-                        (metrics?.mainTrialsPresented ?: search?.mainTrialsPresented ?: detection!!.mainTrialsPresented).toString(),
+                        (
+                            metrics?.mainTrialsPresented
+                                ?: search?.mainTrialsPresented
+                                ?: detection?.mainTrialsPresented
+                                ?: changeDetection?.mainTrialsPresented
+                                ?: 0
+                            ).toString(),
                     )
                     LabelValueRow(
                         stringResource(R.string.results_saved_responses),
@@ -222,6 +228,10 @@ fun ResultsScreen(
                         LabelValueRow(
                             stringResource(R.string.results_missing_payload),
                             changeDetection.exclusions.missingPayload.toString(),
+                        )
+                        LabelValueRow(
+                            stringResource(R.string.results_inconsistent_payload),
+                            changeDetection.exclusions.inconsistentPayload.toString(),
                         )
                     } else if (search != null) {
                         LabelValueRow(

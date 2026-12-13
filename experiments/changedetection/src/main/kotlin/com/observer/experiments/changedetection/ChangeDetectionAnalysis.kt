@@ -29,6 +29,7 @@ data class ChangeDetectionExclusions(
     val invalid: Int = 0,
     val incorrect: Int = 0,
     val missingPayload: Int = 0,
+    val inconsistentPayload: Int = 0,
     val tooFast: Int = 0,
     val tooSlow: Int = 0,
 )
@@ -76,8 +77,11 @@ object ChangeDetectionAnalysis {
         var invalid = 0
         var incorrect = 0
         var missingPayload = 0
+        var inconsistentPayload = 0
         var tooFast = 0
         var tooSlow = 0
+        var accuracyDenominator = 0
+        var accuracyCorrect = 0
 
         val rtOverallValues = mutableListOf<Double>()
         val rtByConditionValues = mutableMapOf<String, MutableList<Double>>()
@@ -93,25 +97,49 @@ object ChangeDetectionAnalysis {
 
         for (response in main) {
             val rt = response.reactionTimeMs
-            val size = parseSize(response.stimulusPayload)
+            val layout = ChangeDetectionLayout.decode(response.stimulusPayload)
+            // A payload only contributes when it is internally consistent AND agrees with
+            // the condition recorded for the trial.
+            val consistent = layout != null &&
+                layout.validate(ChangeDetectionProtocol.SET_SIZES.toSet()) == null &&
+                ((response.condition == ChangeDetectionProtocol.CONDITION_CHANGE) == layout.changed)
 
-            if (size != null) {
-                accuracyBySizePresented[size] = (accuracyBySizePresented[size] ?: 0) + 1
-                if (response.isCorrect) {
-                    accuracyBySizeCorrect[size] = (accuracyBySizeCorrect[size] ?: 0) + 1
-                }
-            }
-
+            // Documented classification precedence: invalid first, then missing payload,
+            // then the integrity exclusion, then incorrect / too fast / too slow.
             if (response.validity == ResponseValidity.INVALID || rt == null) {
                 invalid++
+                accuracyDenominator++
+                if (response.isCorrect) accuracyCorrect++
+                if (consistent) {
+                    val sz = layout!!.setSize
+                    accuracyBySizePresented[sz] = (accuracyBySizePresented[sz] ?: 0) + 1
+                    if (response.isCorrect) {
+                        accuracyBySizeCorrect[sz] = (accuracyBySizeCorrect[sz] ?: 0) + 1
+                    }
+                }
                 continue
             }
-            val layout = ChangeDetectionLayout.decode(response.stimulusPayload)
             if (layout == null) {
+                // The response exists but its stimulus cannot be interpreted. It stays in the
+                // accuracy denominator, matching the documented P02/P03 behaviour.
                 missingPayload++
+                accuracyDenominator++
+                if (response.isCorrect) accuracyCorrect++
+                continue
+            }
+            if (!consistent) {
+                // A payload that contradicts its own trial cannot be scored. It is excluded
+                // from accuracy, SDT and reaction times, and only counted as inconsistent.
+                inconsistentPayload++
                 continue
             }
             val sz = layout.setSize
+            accuracyBySizePresented[sz] = (accuracyBySizePresented[sz] ?: 0) + 1
+            if (response.isCorrect) {
+                accuracyBySizeCorrect[sz] = (accuracyBySizeCorrect[sz] ?: 0) + 1
+            }
+            accuracyDenominator++
+            if (response.isCorrect) accuracyCorrect++
 
             // SDT validity: RT in window, regardless correctness.
             val sdtValid = rt >= policy.reactionTimeMinMs && rt <= policy.reactionTimeMaxMs
@@ -142,8 +170,7 @@ object ChangeDetectionAnalysis {
         }
 
         val mainCount = main.size
-        val correctCount = main.count { it.isCorrect }
-        val accuracy = if (mainCount == 0) null else correctCount.toDouble() / mainCount
+        val accuracy = if (accuracyDenominator == 0) null else accuracyCorrect.toDouble() / accuracyDenominator
 
         // Accuracy by set size.
         val accuracyBySetSize = accuracyBySizePresented.map { (size, presented) ->
@@ -204,11 +231,12 @@ object ChangeDetectionAnalysis {
             null to null
         }
 
-        // K by set size.
+        // K by set size. The minimum number of valid trials per cell is part of the protocol.
+        val kMinValid = ChangeDetectionProtocol.kMinimumValidPerCell(protocol)
         val kBySetSize = allSizes.associateWith { size ->
             val pAnswers = presentBySetSize[size] ?: emptyList()
             val aAnswers = absentBySetSize[size] ?: emptyList()
-            if (pAnswers.size < 10 || aAnswers.size < 10) {
+            if (pAnswers.size < kMinValid || aAnswers.size < kMinValid) {
                 null
             } else {
                 val h = pAnswers.count { it == ChangeDetectionProtocol.RESPONSE_CHANGED }
@@ -226,7 +254,7 @@ object ChangeDetectionAnalysis {
             mainTrialsPresented = mainCount,
             practiceCount = practiceCount,
             accuracy = accuracy,
-            accuracyCi = Statistics.wilson(correctCount, mainCount, policy.confidenceLevel),
+            accuracyCi = Statistics.wilson(accuracyCorrect, accuracyDenominator, policy.confidenceLevel),
             accuracyBySetSize = accuracyBySetSize,
             rtOverall = rtOverall,
             rtByCondition = rtByCondition,
@@ -251,6 +279,7 @@ object ChangeDetectionAnalysis {
                 invalid = invalid,
                 incorrect = incorrect,
                 missingPayload = missingPayload,
+                inconsistentPayload = inconsistentPayload,
                 tooFast = tooFast,
                 tooSlow = tooSlow,
             ),
@@ -258,9 +287,6 @@ object ChangeDetectionAnalysis {
             scoringVersion = policy.version.value,
         )
     }
-
-    private fun parseSize(payload: String): Int? =
-        ChangeDetectionLayout.decode(payload)?.setSize
 
     private fun bootstrapCi(
         presentAnswers: List<String>,
@@ -302,6 +328,15 @@ object ChangeDetectionAnalysis {
         return Interval(sorted[lowerIndex], sorted[upperIndex])
     }
 
+    /**
+     * Inverse standard normal CDF, rational approximation in the Abramowitz & Stegun 26.2.23
+     * family (the same coefficients as the classic Hastings approximation).
+     *
+     * Accuracy: absolute error in the returned z is below 4.5e-4 over the open interval
+     * (0, 1), which moves d′ and c by less than 1e-3 — below the reported precision. This is
+     * adequate for descriptive reporting and bootstrap intervals, and is deliberately not a
+     * claim of exactness. A unit test pins the error against high-precision reference values.
+     */
     fun normalQuantile(p: Double): Double {
         require(p > 0.0 && p < 1.0) { "p must be in (0,1)" }
         val q = if (p < 0.5) p else 1.0 - p

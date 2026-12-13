@@ -14,6 +14,8 @@
     <string name="home_resume_button">Resume session</string>
     <string name="home_start">Start a new session</string>
     <string name="home_search_start">Visual search task</string>
+    <string name="home_detection_start">Signal detection task</string>
+    <string name="home_change_start">Change detection task</string>
     <string name="home_history">Session history</string>
     <string name="home_settings">Settings and about</string>
 </resources>

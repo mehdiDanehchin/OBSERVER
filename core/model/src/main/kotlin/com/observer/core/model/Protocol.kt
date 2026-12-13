@@ -26,6 +26,9 @@ data class DesignSpec(
     val parameters: Map<String, String> = emptyMap(),
 )
 
+/** Reads a numeric design parameter, or null when it is absent or not a number. */
+fun DesignSpec.parameterLong(key: String): Long? = parameters[key]?.toLongOrNull()
+
 data class ScoringPolicy(
     val version: ScoringVersion,
     val reactionTimeMinMs: Double,

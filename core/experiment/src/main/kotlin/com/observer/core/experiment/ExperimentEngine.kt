@@ -171,7 +171,11 @@ class ExperimentEngine(
             droppedFrames = 0,
             validity = if (valid) ResponseValidity.VALID else ResponseValidity.INVALID,
             invalidityReason = if (valid) null else "negative reaction time",
-            stimulusPayload = trial.stimulus.search?.encode() ?: "",
+            // Persist whichever stimulus description the trial carries, so an exported
+            // record can always be reconstructed. P01/P03 carry none and stay empty.
+            stimulusPayload = trial.stimulus.search?.encode()
+                ?: trial.stimulus.changeDetection?.encode()
+                ?: "",
         )
         pendingResponse = response
         log("submitted", trial.index.toString())

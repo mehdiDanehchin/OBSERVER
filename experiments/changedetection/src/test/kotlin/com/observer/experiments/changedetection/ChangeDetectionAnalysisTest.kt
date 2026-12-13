@@ -123,4 +123,150 @@ class ChangeDetectionAnalysisTest {
         val metrics = ChangeDetectionAnalysis.analyze(perfectDataset(), protocol)
         assertEquals(protocol.scoring.version.value, metrics.scoringVersion)
     }
+
+    @Test
+    fun sdtRatesIncludeIncorrectButValidResponses() {
+        val data = mutableListOf<TrialResponse>()
+        var index = 0
+        repeat(30) {
+            data += response(ChangeDetectionProtocol.CONDITION_CHANGE, ChangeDetectionProtocol.RESPONSE_CHANGED, index = index++)
+        }
+        repeat(30) {
+            data += response(ChangeDetectionProtocol.CONDITION_CHANGE, ChangeDetectionProtocol.RESPONSE_UNCHANGED, index = index++)
+        }
+        repeat(60) {
+            data += response(ChangeDetectionProtocol.CONDITION_NO_CHANGE, ChangeDetectionProtocol.RESPONSE_UNCHANGED, index = index++)
+        }
+        val metrics = ChangeDetectionAnalysis.analyze(data, protocol)
+        // SDT counts every valid-RT trial, not only correct ones.
+        assertEquals(60, metrics.validChangeCount)
+        assertEquals(60, metrics.validNoChangeCount)
+        assertEquals(0.5, metrics.hitRate!!, 1e-9)
+        assertEquals(0.0, metrics.falseAlarmRate!!, 1e-9)
+        // Errors still count toward accuracy but are excluded from reaction times.
+        assertEquals(30, metrics.exclusions.incorrect)
+        assertEquals(90.0 / 120.0, metrics.accuracy!!, 1e-9)
+        assertEquals(90, metrics.rtOverall.count)
+    }
+
+    @Test
+    fun reactionTimeWindowIsInclusiveAtItsBoundaries() {
+        val data = mutableListOf<TrialResponse>()
+        var index = 0
+        repeat(20) {
+            data += response(ChangeDetectionProtocol.CONDITION_CHANGE, ChangeDetectionProtocol.RESPONSE_CHANGED, index = index++)
+        }
+        repeat(20) {
+            data += response(ChangeDetectionProtocol.CONDITION_NO_CHANGE, ChangeDetectionProtocol.RESPONSE_UNCHANGED, index = index++)
+        }
+        data += response(ChangeDetectionProtocol.CONDITION_CHANGE, ChangeDetectionProtocol.RESPONSE_CHANGED, rt = 200.0, index = index++)
+        data += response(ChangeDetectionProtocol.CONDITION_CHANGE, ChangeDetectionProtocol.RESPONSE_CHANGED, rt = 4_000.0, index = index++)
+        data += response(ChangeDetectionProtocol.CONDITION_CHANGE, ChangeDetectionProtocol.RESPONSE_CHANGED, rt = 199.99, index = index++)
+        data += response(ChangeDetectionProtocol.CONDITION_CHANGE, ChangeDetectionProtocol.RESPONSE_CHANGED, rt = 4_000.01, index = index++)
+        val metrics = ChangeDetectionAnalysis.analyze(data, protocol)
+        assertEquals(1, metrics.exclusions.tooFast)
+        assertEquals(1, metrics.exclusions.tooSlow)
+        assertEquals(42, metrics.rtOverall.count)
+        assertEquals(22, metrics.validChangeCount)
+    }
+
+    @Test
+    fun dPrimeUsesLogLinearCorrection() {
+        val data = mutableListOf<TrialResponse>()
+        var index = 0
+        repeat(30) {
+            data += response(ChangeDetectionProtocol.CONDITION_CHANGE, ChangeDetectionProtocol.RESPONSE_CHANGED, index = index++)
+        }
+        repeat(30) {
+            data += response(ChangeDetectionProtocol.CONDITION_CHANGE, ChangeDetectionProtocol.RESPONSE_UNCHANGED, index = index++)
+        }
+        repeat(10) {
+            data += response(ChangeDetectionProtocol.CONDITION_NO_CHANGE, ChangeDetectionProtocol.RESPONSE_CHANGED, index = index++)
+        }
+        repeat(50) {
+            data += response(ChangeDetectionProtocol.CONDITION_NO_CHANGE, ChangeDetectionProtocol.RESPONSE_UNCHANGED, index = index++)
+        }
+        val metrics = ChangeDetectionAnalysis.analyze(data, protocol)
+        // hr = 30.5/61 = 0.5, far = 10.5/61 = 0.17213 -> z = 0 and -0.94578.
+        assertEquals(0.9458, metrics.dPrime!!, 0.01)
+        assertEquals(0.4729, metrics.criterion!!, 0.01)
+    }
+
+    @Test
+    fun inconsistentPayloadIsExcludedFromEveryMetric() {
+        val data = perfectDataset().toMutableList()
+        // The condition says CHANGE but the stored payload is a no-change trial.
+        data += response(
+            ChangeDetectionProtocol.CONDITION_CHANGE,
+            ChangeDetectionProtocol.RESPONSE_CHANGED,
+            index = 500,
+            payload = layout(4, changed = false).encode(),
+        )
+        val metrics = ChangeDetectionAnalysis.analyze(data, protocol)
+        assertEquals(1, metrics.exclusions.inconsistentPayload)
+        assertEquals(121, metrics.mainTrialsPresented)
+        // Excluded from accuracy: the denominator stays at the 120 consistent records.
+        assertEquals(1.0, metrics.accuracy!!, 1e-9)
+        // Excluded from SDT and from reaction times.
+        assertEquals(60, metrics.validChangeCount)
+        assertEquals(120, metrics.rtOverall.count)
+        assertEquals(
+            metrics.mainTrialsPresented,
+            metrics.exclusions.inconsistentPayload + metrics.exclusions.invalid +
+                metrics.exclusions.incorrect + metrics.exclusions.missingPayload +
+                metrics.exclusions.tooFast + metrics.exclusions.tooSlow + metrics.rtOverall.count,
+        )
+    }
+
+    @Test
+    fun structurallyCorruptPayloadIsCountedNotScored() {
+        val data = perfectDataset().toMutableList()
+        val doubledChange = ChangeDetectionLayout(
+            setSize = 4,
+            changed = true,
+            changeIndex = 0,
+            sample = List(4) { ChangeDetectionItem(it * 0.1f, 0.5f, it) },
+            test = List(4) { i -> ChangeDetectionItem(i * 0.1f, 0.5f, if (i == 0 || i == 2) 8 else i) },
+        )
+        data += response(
+            ChangeDetectionProtocol.CONDITION_CHANGE,
+            ChangeDetectionProtocol.RESPONSE_CHANGED,
+            index = 501,
+            payload = doubledChange.encode(),
+        )
+        val metrics = ChangeDetectionAnalysis.analyze(data, protocol)
+        assertEquals(1, metrics.exclusions.inconsistentPayload)
+        assertEquals(1.0, metrics.accuracy!!, 1e-9)
+        assertEquals(60, metrics.validChangeCount)
+    }
+
+    @Test
+    fun kThresholdComesFromTheProtocol() {
+        val data = mutableListOf<TrialResponse>()
+        var index = 0
+        repeat(4) { data += response(ChangeDetectionProtocol.CONDITION_CHANGE, ChangeDetectionProtocol.RESPONSE_CHANGED, index = index++) }
+        repeat(4) { data += response(ChangeDetectionProtocol.CONDITION_NO_CHANGE, ChangeDetectionProtocol.RESPONSE_UNCHANGED, index = index++) }
+        // The default protocol needs 10 valid trials per cell, so K is not reported.
+        assertEquals(null, ChangeDetectionAnalysis.analyze(data, protocol).kBySetSize[4])
+        // Lowering the hashed threshold in the protocol makes the same data scorable.
+        val relaxed = protocol.copy(
+            design = protocol.design.copy(
+                parameters = protocol.design.parameters + ("kMinimumValidPerCell" to "4"),
+            ),
+        )
+        assertEquals(4.0, ChangeDetectionAnalysis.analyze(data, relaxed).kBySetSize[4]!!, 1e-9)
+    }
+
+    @Test
+    fun normalQuantileStaysWithinItsDocumentedError() {
+        // Reference values from a high-precision normal quantile implementation.
+        val references = mapOf(
+            0.001 to -3.090232, 0.025 to -1.959964, 0.1 to -1.281552,
+            0.3 to -0.524401, 0.5 to 0.0, 0.7 to 0.524401,
+            0.9 to 1.281552, 0.975 to 1.959964, 0.999 to 3.090232,
+        )
+        for ((p, expected) in references) {
+            assertEquals("p=$p", expected, ChangeDetectionAnalysis.normalQuantile(p), 5e-4)
+        }
+    }
 }

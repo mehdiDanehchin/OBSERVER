@@ -94,6 +94,8 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation("androidx.test:core:1.7.0")
+    // Test-only: the P04 flow test replays the seeded generator and scores the session.
+    androidTestImplementation(project(":experiments:changedetection"))
     androidTestImplementation("androidx.test:rules:1.7.0")
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

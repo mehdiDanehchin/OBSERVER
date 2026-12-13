@@ -58,6 +58,7 @@
     <string name="results_too_fast_search">Reaction time under 200 ms</string>
     <string name="results_too_slow_search">Reaction time over 4000 ms</string>
     <string name="results_missing_payload">Trials without a valid stimulus record</string>
+    <string name="results_inconsistent_payload">Trials with inconsistent stimulus data (excluded)</string>
     <string name="results_search_median_present">Median RT, target present</string>
     <string name="results_search_median_absent">Median RT, target absent</string>
     <string name="results_search_slope_present">Set-size slope, present</string>
@@ -70,6 +71,23 @@
     <string name="results_search_absent">Absent</string>
     <string name="results_search_interpretation">The present slope is %1$s and the absent slope is %2$s. The slope shows how much reaction time changed with each added item. One session does not establish a stable measure of attention.</string>
     <string name="results_search_limitation">These results are valid only for this protocol version and this device. Item colour, size and spacing and the display refresh rate affect reaction time. These numbers are not a medical diagnosis or an intelligence measure. The Persian version of this task has no independent validation yet.</string>
+    <string name="results_detection_valid_present">Valid trials with signal</string>
+    <string name="results_detection_valid_absent">Valid trials without signal</string>
+    <string name="results_detection_hit_rate">Hit rate</string>
+    <string name="results_detection_false_alarm_rate">False alarm rate</string>
+    <string name="results_detection_miss_rate">Miss rate</string>
+    <string name="results_detection_correct_rejection_rate">Correct rejection rate</string>
+    <string name="results_detection_dprime">d′ (sensitivity)</string>
+    <string name="results_detection_criterion">c (response criterion)</string>
+    <string name="results_detection_counts_title">SDT counts</string>
+    <string name="results_detection_hits">Hits</string>
+    <string name="results_detection_misses">Misses</string>
+    <string name="results_detection_false_alarms">False alarms</string>
+    <string name="results_detection_correct_rejections">Correct rejections</string>
+    <string name="results_detection_signal">Signal</string>
+    <string name="results_detection_noise">Noise</string>
+    <string name="results_detection_interpretation">d′ = %1$s and c = %2$s. d′ reflects perceptual sensitivity and c reflects response bias. A single session does not establish a stable measure of your perception.</string>
+    <string name="results_detection_limitation">These results are valid only for this protocol version and this device. Difficulty is fixed and has no adaptive calibration. These numbers are not a medical diagnosis or an intelligence measure. The Persian version of this task has no independent validation yet.</string>
     <string name="results_cd_k">Cowan\'s K (secondary estimate)</string>
     <string name="results_cd_median_rt">Median RT (correct)</string>
 </resources>

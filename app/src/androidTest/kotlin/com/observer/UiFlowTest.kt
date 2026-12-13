@@ -1,6 +1,9 @@
 package com.observer
 
 import android.content.Context
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -9,9 +12,22 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.observer.core.model.ObserverResult
+import com.observer.core.model.ResponseValidity
+import com.observer.core.model.SessionId
+import com.observer.core.model.SessionStatus
+import com.observer.core.model.TrialBlock
+import com.observer.experiments.changedetection.ChangeDetectionAnalysis
+import com.observer.experiments.changedetection.ChangeDetectionProtocol
+import com.observer.experiments.changedetection.ChangeDetectionTrialGenerator
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -214,6 +230,252 @@ class UiFlowTest {
                 composeRule.onAllNodesWithText("نتیجه جلسه").fetchSemanticsNodes().isNotEmpty()
             }
             composeRule.onNodeWithText("نتیجه جلسه").assertIsDisplayed()
+        }
+    }
+
+    private fun waitForChangeTestPhase() {
+        composeRule.waitUntil(20_000) {
+            composeRule.onAllNodesWithText("تغییر کرده / بدون تغییر").fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun answerChangeDetection(index: Int, answer: String, paceMs: Long = 350) {
+        waitForStimulus(index)
+        // The answer surfaces only accept a response once the test array is on screen.
+        waitForChangeTestPhase()
+        // Pace the tap so the reaction time lands inside the configured 200-4000 ms window.
+        SystemClock.sleep(paceMs)
+        tapWithProductionClock(if (answer == "CHANGED") "answer_CHANGED" else "answer_UNCHANGED")
+        composeRule.waitUntil(20_000) {
+            composeRule.onAllNodesWithTag("stimulus_$index").fetchSemanticsNodes().isEmpty()
+        }
+    }
+
+    /**
+     * Phase 5 + 6: one complete P04 session through the real UI, then the real export
+     * service. The test asserts the exported files exist and carry the session identity;
+     * the byte-level comparison against the database is done outside the device.
+     */
+    @Test
+    fun changeDetectionEndToEndWithExport() {
+        launch().use {
+            acceptConsent()
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("آزمون تشخیص تغییر").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("آزمون تشخیص تغییر").performClick()
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("راهنمای تشخیص تغییر").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("شروع تمرین").performClick()
+
+            // Replay the seeded generator to know each trial's correct answer. The seed is
+            // stored with the session row that was just created.
+            val graph = (context.applicationContext as ObserverApplication).graph
+            val started = runBlocking {
+                (graph.repository.getSessions() as ObserverResult.Success).value.single()
+            }
+            val trials = ChangeDetectionTrialGenerator()
+                .generate(ChangeDetectionProtocol.protocol, started.randomSeed)
+            val answers = trials.associate { it.index to it.correctAnswer }
+            // One deliberate error on a main CHANGE trial: the session then contains an
+            // incorrect-but-valid response, which must be scored as a miss.
+            val wrongIndex = trials.first {
+                it.block == TrialBlock.MAIN &&
+                    it.condition == ChangeDetectionProtocol.CONDITION_CHANGE
+            }.index
+
+            // 12 practice + 8 readiness trials, answered from the generated answer key.
+            for (index in 0 until 20) {
+                answerChangeDetection(index, answers.getValue(index))
+            }
+
+            // Countdown, then the first main trial: pause and resume it.
+            waitForStimulus(20)
+            composeRule.onNodeWithTag("pause_button").performClick()
+            composeRule.waitUntil(30_000) {
+                composeRule.onAllNodesWithText("آزمایش متوقف شد").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("ادامه").performClick()
+            waitForStimulus(20)
+
+            // Remaining 120 main trials, with exactly one wrong answer.
+            for (index in 20 until 140) {
+                val answer = if (index == wrongIndex) {
+                    if (answers.getValue(index) == "CHANGED") "UNCHANGED" else "CHANGED"
+                } else {
+                    answers.getValue(index)
+                }
+                answerChangeDetection(index, answer)
+            }
+
+            composeRule.waitUntil(40_000) {
+                composeRule.onAllNodesWithText("نتیجه جلسه").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("نتیجه جلسه").assertIsDisplayed()
+
+            val session = runBlocking {
+                (graph.repository.getSessions() as ObserverResult.Success).value.single()
+            }
+            assertEquals("P04", session.experimentId.value)
+            assertEquals(120, session.totalMainTrials)
+            assertEquals(SessionStatus.COMPLETED, session.status)
+
+            // --- on-device reaction times and scoring -------------------------
+            val stored = runBlocking {
+                (graph.repository.getResponses(session.sessionId) as ObserverResult.Success).value
+            }
+            assertEquals(140, stored.size)
+            val notValid = stored.filter { it.validity != ResponseValidity.VALID }
+            assertTrue("invalid responses: ${notValid.map { it.trialIndex }}", notValid.isEmpty())
+            val rts = stored.mapNotNull { it.reactionTimeMs }
+            assertEquals("every response needs a reaction time", 140, rts.size)
+            assertTrue(
+                "RT outside window: ${rts.filter { it !in 200.0..4_000.0 }}",
+                rts.all { it in 200.0..4_000.0 },
+            )
+            assertEquals("exactly one deliberate error", 1, stored.count { !it.isCorrect })
+
+            val metrics = ChangeDetectionAnalysis.analyze(stored, ChangeDetectionProtocol.protocol)
+            println(
+                "P04 METRICS accuracy=${metrics.accuracy} hitRate=${metrics.hitRate} " +
+                    "faRate=${metrics.falseAlarmRate} dPrime=${metrics.dPrime} " +
+                    "c=${metrics.criterion} k=${metrics.kOverall} hits=${metrics.hits} " +
+                    "misses=${metrics.misses} fa=${metrics.falseAlarms} " +
+                    "exclusions=${metrics.exclusions} insufficient=${metrics.insufficientData}",
+            )
+            assertEquals(60, metrics.validChangeCount)
+            assertEquals(60, metrics.validNoChangeCount)
+            assertNotNull("hit rate", metrics.hitRate)
+            assertNotNull("false-alarm rate", metrics.falseAlarmRate)
+            assertNotNull("d-prime", metrics.dPrime)
+            assertNotNull("criterion c", metrics.criterion)
+            assertNotNull("Cowan's K", metrics.kOverall)
+            assertTrue("accuracy=${metrics.accuracy}", metrics.accuracy!! > 0.95)
+            assertTrue("hitRate=${metrics.hitRate}", metrics.hitRate!! > 0.9)
+            assertEquals(0.0, metrics.falseAlarmRate!!, 1e-9)
+            assertEquals(1, metrics.exclusions.incorrect)
+            assertEquals(0, metrics.exclusions.invalid)
+            assertEquals(0, metrics.exclusions.missingPayload)
+            assertEquals(0, metrics.exclusions.inconsistentPayload)
+            assertEquals(0, metrics.exclusions.tooFast)
+            assertEquals(0, metrics.exclusions.tooSlow)
+            assertTrue("a full valid session must not be insufficient", !metrics.insufficientData)
+
+            val csvResult = runBlocking { graph.exportService.exportCsv(session.sessionId) }
+            val jsonResult = runBlocking { graph.exportService.exportJson(session.sessionId) }
+            assertTrue("CSV export failed", csvResult is ObserverResult.Success)
+            assertTrue("JSON export failed", jsonResult is ObserverResult.Success)
+
+            val csv = readExport((csvResult as ObserverResult.Success).value)
+            val json = readExport((jsonResult as ObserverResult.Success).value)
+
+            // UTF-8 BOM, header and one row per stored response.
+            assertTrue("CSV BOM", csv.startsWith("\uFEFF"))
+            val lines = csv.removePrefix("\uFEFF").trimEnd().split("\n")
+            assertEquals(1 + 140, lines.size)
+            assertTrue(lines.first().contains("stimulus_payload"))
+            val rows = lines.drop(1)
+            assertEquals((0 until 140).map { it.toString() }, rows.map { it.split(",")[1] })
+            assertTrue("payload format", rows.all { it.contains("v2|size=") })
+
+            val root = org.json.JSONObject(json)
+            assertEquals("P04", root.getString("experiment_id"))
+            assertEquals(session.protocolHash.value, root.getString("protocol_hash"))
+            assertEquals(session.scoringVersion.value, root.getString("scoring_version"))
+            assertEquals(120, root.getInt("total_main_trials"))
+            val responses = root.getJSONArray("responses")
+            assertEquals(140, responses.length())
+            assertEquals(0, responses.getJSONObject(0).getInt("trial_index"))
+            assertEquals(139, responses.getJSONObject(139).getInt("trial_index"))
+            for (i in 0 until responses.length()) {
+                assertTrue(
+                    "response $i payload",
+                    responses.getJSONObject(i).getString("stimulus_payload").startsWith("v2|size="),
+                )
+            }
+        }
+    }
+
+    @Test
+    fun backgroundForegroundKeepsTheSessionRunning() {
+        val scenario = launch()
+        try {
+            acceptConsent()
+            startSession()
+            answerTrial(0)
+            answerTrial(1)
+            // Stop and resume the activity: the session and its ViewModel must survive.
+            scenario.moveToState(Lifecycle.State.CREATED)
+            scenario.moveToState(Lifecycle.State.RESUMED)
+            composeRule.waitUntil(20_000) {
+                composeRule.onAllNodesWithTag("stimulus_2").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithTag("answer_RED").assertIsDisplayed()
+        } finally {
+            scenario.close()
+        }
+    }
+
+    private fun readExport(uri: String): String =
+        context.contentResolver.openInputStream(android.net.Uri.parse(uri))!!.use {
+            it.readBytes().toString(Charsets.UTF_8)
+        }
+
+    /**
+     * Sends a real touch whose eventTime is [SystemClock.uptimeMillis] — the base of the
+     * production clock. Compose's `performClick` injects events on the test clock, which
+     * would make every reaction time negative.
+     */
+    private fun tapWithProductionClock(tag: String) {
+        val center = composeRule.onNodeWithTag(tag).fetchSemanticsNode().boundsInWindow.center
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val downTime = SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, center.x, center.y, 0)
+        val up = MotionEvent.obtain(downTime, downTime + 16, MotionEvent.ACTION_UP, center.x, center.y, 0)
+        down.source = InputDevice.SOURCE_TOUCHSCREEN
+        up.source = InputDevice.SOURCE_TOUCHSCREEN
+        instrumentation.sendPointerSync(down)
+        instrumentation.sendPointerSync(up)
+        down.recycle()
+        up.recycle()
+        composeRule.waitForIdle()
+    }
+
+    /** Fast probe: one P04 trial answered with a real timestamp must be VALID. */
+    @Test
+    fun p04RealClockProbe() {
+        launch().use {
+            acceptConsent()
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("آزمون تشخیص تغییر").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("آزمون تشخیص تغییر").performClick()
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("راهنمای تشخیص تغییر").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("شروع تمرین").performClick()
+            waitForStimulus(0)
+            waitForChangeTestPhase()
+            tapWithProductionClock("answer_CHANGED")
+            composeRule.waitUntil(20_000) {
+                composeRule.onAllNodesWithTag("stimulus_0").fetchSemanticsNodes().isEmpty()
+            }
+            val graph = (context.applicationContext as ObserverApplication).graph
+            val session = runBlocking {
+                (graph.repository.getSessions() as ObserverResult.Success).value.single()
+            }
+            val responses = runBlocking {
+                (graph.repository.getResponses(session.sessionId) as ObserverResult.Success).value
+            }
+            val first = responses.first { it.trialIndex == 0 }
+            println(
+                "PROBE trial0 validity=${first.validity} rtMs=${first.reactionTimeMs} " +
+                    "presented=${first.presentedAtNanos} responded=${first.respondedAtNanos}",
+            )
+            assertEquals(ResponseValidity.VALID, first.validity)
+            assertNotNull(first.reactionTimeMs)
+            assertTrue("rt=${first.reactionTimeMs}", first.reactionTimeMs!! in 0.0..4_000.0)
         }
     }
 }
