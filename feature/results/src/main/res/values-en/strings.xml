@@ -70,4 +70,6 @@
     <string name="results_search_absent">Absent</string>
     <string name="results_search_interpretation">The present slope is %1$s and the absent slope is %2$s. The slope shows how much reaction time changed with each added item. One session does not establish a stable measure of attention.</string>
     <string name="results_search_limitation">These results are valid only for this protocol version and this device. Item colour, size and spacing and the display refresh rate affect reaction time. These numbers are not a medical diagnosis or an intelligence measure. The Persian version of this task has no independent validation yet.</string>
+    <string name="results_cd_k">Cowan\'s K (secondary estimate)</string>
+    <string name="results_cd_median_rt">Median RT (correct)</string>
 </resources>

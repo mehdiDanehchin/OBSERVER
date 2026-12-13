@@ -12,6 +12,8 @@ import com.observer.experiments.stroop.StroopAnalysis
 import com.observer.experiments.stroop.StroopMetrics
 import com.observer.experiments.signaldetection.DetectionMetrics
 import com.observer.experiments.signaldetection.SignalDetectionAnalysis
+import com.observer.experiments.changedetection.ChangeDetectionMetrics
+import com.observer.experiments.changedetection.ChangeDetectionAnalysis
 import com.observer.experiments.visualsearch.SearchMetrics
 import com.observer.experiments.visualsearch.VisualSearchAnalysis
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -28,6 +30,7 @@ data class ResultsUiState(
     val metrics: StroopMetrics? = null,
     val searchMetrics: SearchMetrics? = null,
     val detectionMetrics: DetectionMetrics? = null,
+    val changeDetectionMetrics: ChangeDetectionMetrics? = null,
     val error: String? = null,
     val exporting: Boolean = false,
     val showDeleteConfirm: Boolean = false,
@@ -76,6 +79,12 @@ class ResultsViewModel(
                     session = loadedSession,
                     responses = loadedResponses,
                     detectionMetrics = SignalDetectionAnalysis.analyze(loadedResponses),
+                )
+                "P04" -> ResultsUiState(
+                    loading = false,
+                    session = loadedSession,
+                    responses = loadedResponses,
+                    changeDetectionMetrics = ChangeDetectionAnalysis.analyze(loadedResponses),
                 )
                 else -> ResultsUiState(
                     loading = false,

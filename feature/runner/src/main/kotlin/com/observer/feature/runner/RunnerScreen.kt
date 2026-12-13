@@ -131,17 +131,27 @@ fun RunnerScreen(
 
     val isSearch = state.experimentId == "P02"
     val isDetection = state.experimentId == "P03"
+    val isChangeDetection = state.experimentId == "P04"
     when (state.phase) {
         RunnerPhase.LOADING -> LoadingScreen()
         RunnerPhase.INSTRUCTIONS -> if (isSearch) {
             SearchInstructionsScreen(onStart = viewModel::beginPractice)
         } else if (isDetection) {
             DetectionInstructionsScreen(onStart = viewModel::beginPractice)
+        } else if (isChangeDetection) {
+            ChangeDetectionInstructionsScreen(onStart = viewModel::beginPractice)
         } else {
             InstructionsScreen(onStart = viewModel::beginPractice)
         }
         RunnerPhase.PRACTICE, RunnerPhase.READINESS, RunnerPhase.RUNNING -> if (isSearch || isDetection) {
             SearchStimulusScreen(
+                state = state,
+                onDrawn = viewModel::onStimulusDrawn,
+                onAnswer = viewModel::answerText,
+                onPause = viewModel::pause,
+            )
+        } else if (isChangeDetection) {
+            ChangeDetectionStimulusScreen(
                 state = state,
                 onDrawn = viewModel::onStimulusDrawn,
                 onAnswer = viewModel::answerText,
@@ -490,6 +500,165 @@ private fun AnswerButton(
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(label, color = Color(0xFF0B0F14), style = MaterialTheme.typography.titleMedium)
         }
+    }
+}
+
+@Composable
+private fun ChangeDetectionInstructionsScreen(onStart: () -> Unit) {
+    ObserverScreen {
+        Spacer(Modifier.height(Spacing.lg.dp))
+        Text(stringResource(R.string.runner_cd_title), style = MaterialTheme.typography.headlineMedium)
+        Spacer(Modifier.height(Spacing.md.dp))
+        InfoCard {
+            Text(stringResource(R.string.runner_cd_body), style = MaterialTheme.typography.bodyLarge)
+        }
+        Spacer(Modifier.height(Spacing.md.dp))
+        InfoCard {
+            Text(stringResource(R.string.runner_cd_rule), style = MaterialTheme.typography.bodyMedium)
+        }
+        Spacer(Modifier.weight(1f))
+        PrimaryButton(stringResource(R.string.runner_start_practice), onStart)
+        Spacer(Modifier.height(Spacing.md.dp))
+    }
+}
+
+@Composable
+private fun ChangeDetectionStimulusScreen(
+    state: RunnerUiState,
+    onDrawn: () -> Unit,
+    onAnswer: (String, Long) -> Unit,
+    onPause: () -> Unit,
+) {
+    val trial = state.trial
+    var phase by remember(trial?.index) { mutableStateOf(0) } // 0 sample, 1 delay, 2 test
+    LaunchedEffect(trial?.index) {
+        phase = 0
+        if (trial != null) {
+            kotlinx.coroutines.delay(250)
+            phase = 1
+            kotlinx.coroutines.delay(1000)
+            phase = 2
+            onDrawn()
+        }
+    }
+    val layout = trial?.stimulus?.changeDetection
+    val cdColors = listOf(
+        Color(0xFFE5484D), Color(0xFF22C55E), Color(0xFF3B82F6), Color(0xFFEAB308),
+        Color(0xFFFF00FF), Color(0xFF00FFFF), Color(0xFFFF8C00), Color(0xFFFFFFFF),
+        Color(0xFF000000),
+    )
+    ObserverScreen {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = when (state.phase) {
+                    RunnerPhase.PRACTICE -> stringResource(R.string.runner_practice_badge)
+                    RunnerPhase.READINESS -> stringResource(R.string.runner_readiness_badge)
+                    else -> stringResource(R.string.runner_main_badge)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = stringResource(R.string.runner_trial_counter, state.trialNumber, state.totalInBlock),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TextButton(onClick = onPause, modifier = Modifier.testTag("pause_button")) {
+                Text(stringResource(R.string.runner_pause), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .testTag("stimulus_${trial?.index ?: -1}"),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (layout != null) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val items = when (phase) {
+                        0 -> layout.sample
+                        2 -> layout.test
+                        else -> emptyList()
+                    }
+                    val side = (size.minDimension * 0.05f).coerceAtLeast(24.dp.toPx())
+                        .coerceAtMost(48.dp.toPx())
+                    for (item in items) {
+                        val color = cdColors.getOrElse(item.color) { Color.Gray }
+                        drawRect(
+                            color = color,
+                            topLeft = Offset(item.x * size.width - side / 2f, item.y * size.height - side / 2f),
+                            size = androidx.compose.ui.geometry.Size(side, side),
+                        )
+                    }
+                    if (phase == 1) {
+                        // fixation cross
+                        val cx = size.width / 2f
+                        val cy = size.height / 2f
+                        val len = 12.dp.toPx()
+                        drawLine(Color.Gray, Offset(cx - len, cy), Offset(cx + len, cy), 2f)
+                        drawLine(Color.Gray, Offset(cx, cy - len), Offset(cx, cy + len), 2f)
+                    }
+                }
+            }
+        }
+        if (phase == 2) {
+            Text(
+                stringResource(R.string.runner_cd_changed) + " / " + stringResource(R.string.runner_cd_unchanged),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+            )
+        }
+        Spacer(Modifier.height(Spacing.sm.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm.dp)) {
+            Surface(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(64.dp)
+                    .testTag("answer_CHANGED")
+                    .pointerInput(phase, state.isSubmitting) {
+                        if (phase != 2 || state.isSubmitting) return@pointerInput
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            onAnswer("CHANGED", down.uptimeMillis * 1_000_000)
+                        }
+                    },
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            ) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(stringResource(R.string.runner_cd_changed), style = MaterialTheme.typography.titleMedium)
+                }
+            }
+            Surface(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(64.dp)
+                    .testTag("answer_UNCHANGED")
+                    .pointerInput(phase, state.isSubmitting) {
+                        if (phase != 2 || state.isSubmitting) return@pointerInput
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            onAnswer("UNCHANGED", down.uptimeMillis * 1_000_000)
+                        }
+                    },
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            ) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(stringResource(R.string.runner_cd_unchanged), style = MaterialTheme.typography.titleMedium)
+                }
+            }
+        }
+        Spacer(Modifier.height(Spacing.md.dp))
     }
 }
 

@@ -21,6 +21,7 @@ dependencies {
     implementation(project(":experiments:stroop"))
     implementation(project(":experiments:visualsearch"))
     implementation(project(":experiments:signaldetection"))
+    implementation(project(":experiments:changedetection"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

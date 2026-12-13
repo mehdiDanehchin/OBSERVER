@@ -60,11 +60,74 @@ data class SearchLayout(
     }
 }
 
+/** One item of a change-detection array. Coordinates are fractions of the display area. */
+data class ChangeDetectionItem(
+    val x: Float,
+    val y: Float,
+    val color: Int,
+)
+
+/**
+ * The sample and test arrays shown on one change-detection trial. It is stored with the
+ * raw response, so the display can be reconstructed later without regenerating it.
+ */
+data class ChangeDetectionLayout(
+    val setSize: Int,
+    val changed: Boolean,
+    val changeIndex: Int,
+    val sample: List<ChangeDetectionItem>,
+    val test: List<ChangeDetectionItem>,
+) {
+    fun encode(): String {
+        fun arr(items: List<ChangeDetectionItem>): String =
+            items.joinToString(";") { item ->
+                "%.4f,%.4f,%d".format(java.util.Locale.US, item.x, item.y, item.color)
+            }
+        return "v1|size=$setSize|changed=${if (changed) 1 else 0}|changeIndex=$changeIndex|sample=${arr(sample)}|test=${arr(test)}"
+    }
+
+    companion object {
+        fun decode(text: String): ChangeDetectionLayout? {
+            if (!text.startsWith("v1|")) return null
+            val parts = text.split('|')
+            if (parts.size != 6) return null
+            if (!parts[1].startsWith("size=")) return null
+            if (!parts[2].startsWith("changed=")) return null
+            if (!parts[3].startsWith("changeIndex=")) return null
+            if (!parts[4].startsWith("sample=")) return null
+            if (!parts[5].startsWith("test=")) return null
+            val setSize = parts[1].removePrefix("size=").toIntOrNull() ?: return null
+            if (setSize <= 0) return null
+            val changed = parts[2].removePrefix("changed=") == "1"
+            val changeIndex = parts[3].removePrefix("changeIndex=").toIntOrNull() ?: return null
+            fun parseArray(raw: String): List<ChangeDetectionItem>? {
+                if (raw.isEmpty()) return null
+                val items = raw.split(';').map { entry ->
+                    val fields = entry.split(',')
+                    if (fields.size != 3) return null
+                    val x = fields[0].toFloatOrNull() ?: return null
+                    val y = fields[1].toFloatOrNull() ?: return null
+                    val color = fields[2].toIntOrNull() ?: return null
+                    if (color !in 0..8) return null
+                    ChangeDetectionItem(x, y, color)
+                }
+                if (items.size != setSize) return null
+                return items
+            }
+            val sample = parseArray(parts[4].removePrefix("sample=")) ?: return null
+            val test = parseArray(parts[5].removePrefix("test=")) ?: return null
+            return ChangeDetectionLayout(setSize, changed, changeIndex, sample, test)
+        }
+    }
+}
+
 data class Stimulus(
     val word: String,
     val ink: InkColor,
     /** Set only for visual-search trials; null for Stroop. */
     val search: SearchLayout? = null,
+    /** Set only for change-detection trials; null otherwise. */
+    val changeDetection: ChangeDetectionLayout? = null,
 )
 
 enum class TrialBlock {

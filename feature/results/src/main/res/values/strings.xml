@@ -87,4 +87,6 @@
     <string name="results_detection_noise">نویز</string>
     <string name="results_detection_interpretation">d′ = %1$s و c = %2$s است. d′ حساسیت ادراکی و c تمایل پاسخ را نشان می‌دهد. یک جلسه، سنجه پایدار ادراک تو را ثابت نمی‌کند.</string>
     <string name="results_detection_limitation">این نتایج فقط برای همین نسخه پروتکل و همین دستگاه معتبر است. سطح دشواری ثابت است و کالیبراسیون تطبیقی ندارد. این اعداد تشخیص پزشکی یا سنجه هوش نیستند. نسخه فارسی این آزمون هنوز اعتبارسنجی مستقل ندارد.</string>
+    <string name="results_cd_k">Cowan\'s K (برآورد ثانویه)</string>
+    <string name="results_cd_median_rt">میانه زمان واکنش (درست)</string>
 </resources>

@@ -109,6 +109,7 @@ fun ResultsScreen(
     val metrics = state.metrics
     val search = state.searchMetrics
     val detection = state.detectionMetrics
+    val changeDetection = state.changeDetectionMetrics
 
     ObserverScreen {
         // Edge-to-edge stays on; only the content moves below the status bar.
@@ -130,7 +131,7 @@ fun ResultsScreen(
             QuietButton(stringResource(R.string.results_back), onBack)
             return@ObserverScreen
         }
-        if (session == null || (metrics == null && search == null && detection == null)) return@ObserverScreen
+        if (session == null || (metrics == null && search == null && detection == null && changeDetection == null)) return@ObserverScreen
 
         LazyColumn(modifier = Modifier.weight(1f)) {
             item {
@@ -192,6 +193,35 @@ fun ResultsScreen(
                         LabelValueRow(
                             stringResource(R.string.results_practice),
                             detection.exclusions.practice.toString(),
+                        )
+                    } else if (changeDetection != null) {
+                        LabelValueRow(
+                            stringResource(R.string.results_main_presented),
+                            changeDetection.mainTrialsPresented.toString(),
+                        )
+                        LabelValueRow(
+                            stringResource(R.string.results_saved_responses),
+                            state.responses.size.toString(),
+                        )
+                        LabelValueRow(
+                            stringResource(R.string.results_detection_valid_present),
+                            changeDetection.validChangeCount.toString(),
+                        )
+                        LabelValueRow(
+                            stringResource(R.string.results_detection_valid_absent),
+                            changeDetection.validNoChangeCount.toString(),
+                        )
+                        LabelValueRow(
+                            stringResource(R.string.results_too_fast_search),
+                            changeDetection.exclusions.tooFast.toString(),
+                        )
+                        LabelValueRow(
+                            stringResource(R.string.results_too_slow_search),
+                            changeDetection.exclusions.tooSlow.toString(),
+                        )
+                        LabelValueRow(
+                            stringResource(R.string.results_missing_payload),
+                            changeDetection.exclusions.missingPayload.toString(),
                         )
                     } else if (search != null) {
                         LabelValueRow(
@@ -457,6 +487,54 @@ fun ResultsScreen(
                 }
             }
 
+            if (changeDetection != null) {
+                item {
+                    MetricCard(
+                        label = stringResource(R.string.results_accuracy),
+                        value = changeDetection.accuracy?.let { formatPercent(it) } ?: stringResource(R.string.results_insufficient),
+                        detail = changeDetection.accuracyCi?.let {
+                            stringResource(R.string.results_ci, formatPercent(it.lower), formatPercent(it.upper), changeDetection.mainTrialsPresented)
+                        },
+                    )
+                }
+                item { Spacer(Modifier.height(Spacing.sm.dp)) }
+                item {
+                    MetricCard(
+                        label = stringResource(R.string.results_detection_dprime),
+                        value = changeDetection.dPrime?.let { String.format(Locale.US, "%.2f", it) } ?: stringResource(R.string.results_insufficient),
+                        detail = changeDetection.dPrimeCi?.let {
+                            stringResource(R.string.results_ci_delta, String.format(Locale.US, "%.2f", it.lower), String.format(Locale.US, "%.2f", it.upper))
+                        } ?: stringResource(R.string.results_insufficient_body),
+                    )
+                }
+                item { Spacer(Modifier.height(Spacing.sm.dp)) }
+                item {
+                    MetricCard(
+                        label = stringResource(R.string.results_detection_criterion),
+                        value = changeDetection.criterion?.let { String.format(Locale.US, "%.2f", it) } ?: stringResource(R.string.results_insufficient),
+                        detail = changeDetection.criterionCi?.let {
+                            stringResource(R.string.results_ci_delta, String.format(Locale.US, "%.2f", it.lower), String.format(Locale.US, "%.2f", it.upper))
+                        },
+                    )
+                }
+                item { Spacer(Modifier.height(Spacing.sm.dp)) }
+                item {
+                    MetricCard(
+                        label = stringResource(R.string.results_cd_k),
+                        value = changeDetection.kOverall?.let { String.format(Locale.US, "%.2f", it) } ?: stringResource(R.string.results_insufficient),
+                        detail = null,
+                    )
+                }
+                item { Spacer(Modifier.height(Spacing.sm.dp)) }
+                item {
+                    MetricCard(
+                        label = stringResource(R.string.results_cd_median_rt),
+                        value = changeDetection.rtOverall.medianMs?.let { formatMs(it) } ?: "—",
+                        detail = stringResource(R.string.results_n, changeDetection.rtOverall.count),
+                    )
+                }
+            }
+
             if (metrics != null) {
                 item { Spacer(Modifier.height(Spacing.md.dp)) }
                 item { SectionTitle(stringResource(R.string.results_distribution_title)) }
@@ -507,7 +585,8 @@ fun ResultsScreen(
                 LimitationCard(
                     title = stringResource(R.string.results_limitation_title),
                     text = stringResource(
-                        if (detection != null) R.string.results_detection_limitation
+                        if (changeDetection != null) R.string.results_detection_limitation
+                        else if (detection != null) R.string.results_detection_limitation
                         else if (search != null) R.string.results_search_limitation
                         else R.string.results_limitation,
                     ),
@@ -534,6 +613,7 @@ fun ResultsScreen(
                     Text(response.trialIndex.toString(), style = MaterialTheme.typography.bodySmall)
                     Text(
                         when {
+                            changeDetection != null -> response.condition
                             detection != null -> stringResource(
                                 if (response.condition == SignalDetectionProtocol.SIGNAL_PRESENT) R.string.results_detection_signal
                                 else R.string.results_detection_noise,
