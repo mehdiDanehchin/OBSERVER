@@ -130,14 +130,17 @@ fun RunnerScreen(
     }
 
     val isSearch = state.experimentId == "P02"
+    val isDetection = state.experimentId == "P03"
     when (state.phase) {
         RunnerPhase.LOADING -> LoadingScreen()
         RunnerPhase.INSTRUCTIONS -> if (isSearch) {
             SearchInstructionsScreen(onStart = viewModel::beginPractice)
+        } else if (isDetection) {
+            DetectionInstructionsScreen(onStart = viewModel::beginPractice)
         } else {
             InstructionsScreen(onStart = viewModel::beginPractice)
         }
-        RunnerPhase.PRACTICE, RunnerPhase.READINESS, RunnerPhase.RUNNING -> if (isSearch) {
+        RunnerPhase.PRACTICE, RunnerPhase.READINESS, RunnerPhase.RUNNING -> if (isSearch || isDetection) {
             SearchStimulusScreen(
                 state = state,
                 onDrawn = viewModel::onStimulusDrawn,
@@ -236,6 +239,25 @@ private fun SearchInstructionsScreen(onStart: () -> Unit) {
         Spacer(Modifier.height(Spacing.md.dp))
         InfoCard {
             Text(stringResource(R.string.runner_search_rule), style = MaterialTheme.typography.bodyMedium)
+        }
+        Spacer(Modifier.weight(1f))
+        PrimaryButton(stringResource(R.string.runner_start_practice), onStart)
+        Spacer(Modifier.height(Spacing.md.dp))
+    }
+}
+
+@Composable
+private fun DetectionInstructionsScreen(onStart: () -> Unit) {
+    ObserverScreen {
+        Spacer(Modifier.height(Spacing.lg.dp))
+        Text(stringResource(R.string.runner_detection_title), style = MaterialTheme.typography.headlineMedium)
+        Spacer(Modifier.height(Spacing.md.dp))
+        InfoCard {
+            Text(stringResource(R.string.runner_detection_body), style = MaterialTheme.typography.bodyLarge)
+        }
+        Spacer(Modifier.height(Spacing.md.dp))
+        InfoCard {
+            Text(stringResource(R.string.runner_detection_rule), style = MaterialTheme.typography.bodyMedium)
         }
         Spacer(Modifier.weight(1f))
         PrimaryButton(stringResource(R.string.runner_start_practice), onStart)

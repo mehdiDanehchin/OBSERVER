@@ -121,6 +121,7 @@ private fun ObserverNavHost(
                 repository = graph.repository,
                 onStart = { navController.navigate("runner?experimentId=P01") },
                 onStartSearch = { navController.navigate("runner?experimentId=P02") },
+                onStartDetection = { navController.navigate("runner?experimentId=P03") },
                 onResume = { sessionId, experimentId ->
                     navController.navigate("runner?sessionId=$sessionId&experimentId=$experimentId")
                 },

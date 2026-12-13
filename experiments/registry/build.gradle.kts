@@ -17,5 +17,6 @@ dependencies {
     implementation(project(":core:protocol"))
     implementation(project(":experiments:stroop"))
     implementation(project(":experiments:visualsearch"))
+    implementation(project(":experiments:signaldetection"))
     testImplementation(libs.junit)
 }

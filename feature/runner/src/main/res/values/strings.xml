@@ -32,4 +32,7 @@
     <string name="runner_search_find">دایره قرمز را پیدا کن</string>
     <string name="runner_search_present">حاضر است</string>
     <string name="runner_search_absent">غایب است</string>
+    <string name="runner_detection_title">راهنمای تشخیص سیگنال</string>
+    <string name="runner_detection_body">در هر کوشش چند دایره نمایش داده می‌شود. اگر دایره قرمز وجود داشت «سیگنال هست» و اگر فقط دایره سبز بود «سیگنال نیست» را انتخاب کن.</string>
+    <string name="runner_detection_rule">۱۲ کوشش تمرینی و ۸ کوشش آماده‌سازی انجام می‌شود. سپس ۱۲۰ کوشش اصلی با ۱۲ آیتم آغاز می‌شود. در بخش اصلی بازخورد درستی نمایش داده نمی‌شود.</string>
 </resources>

@@ -14,6 +14,7 @@
     <string name="home_resume_button">ادامه جلسه</string>
     <string name="home_start">شروع جلسه جدید</string>
     <string name="home_search_start">آزمون جستجوی دیداری</string>
+    <string name="home_detection_start">آزمون تشخیص سیگنال</string>
     <string name="home_history">تاریخچه جلسه‌ها</string>
     <string name="home_settings">تنظیمات و درباره</string>
 </resources>

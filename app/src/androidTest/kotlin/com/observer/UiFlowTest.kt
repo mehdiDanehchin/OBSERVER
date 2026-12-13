@@ -172,6 +172,39 @@ class UiFlowTest {
     }
 
     @Test
+    fun signalDetectionRunsThroughTheSameEngine() {
+        launch().use {
+            acceptConsent()
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("آزمون تشخیص سیگنال").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("آزمون تشخیص سیگنال").performClick()
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("راهنمای تشخیص سیگنال").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("شروع تمرین").performClick()
+            for (index in 0 until 20) {
+                waitForStimulus(index)
+                composeRule.onNodeWithTag("answer_PRESENT").performClick()
+                composeRule.waitUntil(20_000) {
+                    composeRule.onAllNodesWithTag("stimulus_$index").fetchSemanticsNodes().isEmpty()
+                }
+            }
+            composeRule.waitUntil(20_000) {
+                composeRule.onAllNodesWithTag("stimulus_20").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithTag("pause_button").performClick()
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("آزمایش متوقف شد").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("ادامه").performClick()
+            composeRule.waitUntil(20_000) {
+                composeRule.onAllNodesWithTag("stimulus_20").fetchSemanticsNodes().isNotEmpty()
+            }
+        }
+    }
+
+    @Test
     fun completionToResults() {
         launch().use {
             acceptConsent()

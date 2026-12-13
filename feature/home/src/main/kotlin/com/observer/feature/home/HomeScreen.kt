@@ -69,6 +69,7 @@ fun HomeScreen(
     repository: SessionRepository,
     onStart: () -> Unit,
     onStartSearch: () -> Unit,
+    onStartDetection: () -> Unit,
     onResume: (String, String) -> Unit,
     onHistory: () -> Unit,
     onSettings: () -> Unit,
@@ -168,6 +169,8 @@ fun HomeScreen(
         PrimaryButton(stringResource(R.string.home_start), onStart)
         Spacer(Modifier.height(Spacing.sm.dp))
         QuietButton(stringResource(R.string.home_search_start), onStartSearch)
+        Spacer(Modifier.height(Spacing.sm.dp))
+        QuietButton(stringResource(R.string.home_detection_start), onStartDetection)
         Spacer(Modifier.height(Spacing.sm.dp))
         QuietButton(stringResource(R.string.home_history), onHistory)
         Spacer(Modifier.height(Spacing.sm.dp))

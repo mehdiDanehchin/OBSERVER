@@ -10,6 +10,8 @@ import com.observer.core.model.SessionRepository
 import com.observer.core.model.TrialResponse
 import com.observer.experiments.stroop.StroopAnalysis
 import com.observer.experiments.stroop.StroopMetrics
+import com.observer.experiments.signaldetection.DetectionMetrics
+import com.observer.experiments.signaldetection.SignalDetectionAnalysis
 import com.observer.experiments.visualsearch.SearchMetrics
 import com.observer.experiments.visualsearch.VisualSearchAnalysis
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -25,6 +27,7 @@ data class ResultsUiState(
     val responses: List<TrialResponse> = emptyList(),
     val metrics: StroopMetrics? = null,
     val searchMetrics: SearchMetrics? = null,
+    val detectionMetrics: DetectionMetrics? = null,
     val error: String? = null,
     val exporting: Boolean = false,
     val showDeleteConfirm: Boolean = false,
@@ -61,15 +64,20 @@ class ResultsViewModel(
             val responses = repository.getResponses(SessionId(sessionId))
             val loadedSession = (session as ObserverResult.Success).value
             val loadedResponses = if (responses is ObserverResult.Success) responses.value else emptyList()
-            _state.value = if (loadedSession.experimentId.value == "P02") {
-                ResultsUiState(
+            _state.value = when (loadedSession.experimentId.value) {
+                "P02" -> ResultsUiState(
                     loading = false,
                     session = loadedSession,
                     responses = loadedResponses,
                     searchMetrics = VisualSearchAnalysis.analyze(loadedResponses),
                 )
-            } else {
-                ResultsUiState(
+                "P03" -> ResultsUiState(
+                    loading = false,
+                    session = loadedSession,
+                    responses = loadedResponses,
+                    detectionMetrics = SignalDetectionAnalysis.analyze(loadedResponses),
+                )
+                else -> ResultsUiState(
                     loading = false,
                     session = loadedSession,
                     responses = loadedResponses,

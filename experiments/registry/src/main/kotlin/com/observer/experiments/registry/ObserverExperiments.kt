@@ -2,6 +2,8 @@ package com.observer.experiments.registry
 
 import com.observer.experiments.stroop.StroopProtocol
 import com.observer.experiments.stroop.StroopTrialGenerator
+import com.observer.experiments.signaldetection.SignalDetectionProtocol
+import com.observer.experiments.signaldetection.SignalDetectionTrialGenerator
 import com.observer.experiments.visualsearch.VisualSearchProtocol
 import com.observer.experiments.visualsearch.VisualSearchTrialGenerator
 
@@ -13,6 +15,7 @@ object ObserverExperiments {
 
     const val STROOP_ANALYSIS = "P01.stroop.v1"
     const val VISUAL_SEARCH_ANALYSIS = "P02.visualsearch.v1"
+    const val SIGNAL_DETECTION_ANALYSIS = "P03.signaldetection.v1"
 
     fun default(): ExperimentRegistry = ExperimentRegistry.of(
         RegisteredExperiment(
@@ -24,6 +27,11 @@ object ObserverExperiments {
             protocol = VisualSearchProtocol.protocol,
             generator = VisualSearchTrialGenerator(),
             analysisId = VISUAL_SEARCH_ANALYSIS,
+        ),
+        RegisteredExperiment(
+            protocol = SignalDetectionProtocol.protocol,
+            generator = SignalDetectionTrialGenerator(),
+            analysisId = SIGNAL_DETECTION_ANALYSIS,
         ),
     )
 }

@@ -70,4 +70,21 @@
     <string name="results_search_absent">غایب</string>
     <string name="results_search_interpretation">شیب حاضر %1$s و شیب غایب %2$s است. شیب نشان می‌دهد با افزودن هر آیتم، زمان واکنش چقدر تغییر کرده است. یک جلسه، سنجه پایدار توجه تو را ثابت نمی‌کند.</string>
     <string name="results_search_limitation">این نتایج فقط برای همین نسخه پروتکل و همین دستگاه معتبر است. رنگ، اندازه و فاصله آیتم‌ها و نرخ نوسازی نمایشگر بر زمان واکنش اثر می‌گذارند. این اعداد تشخیص پزشکی یا سنجه هوش نیستند. نسخه فارسی این آزمون هنوز اعتبارسنجی مستقل ندارد.</string>
+    <string name="results_detection_valid_present">کوشش‌های معتبر با سیگنال</string>
+    <string name="results_detection_valid_absent">کوشش‌های معتبر بدون سیگنال</string>
+    <string name="results_detection_hit_rate">نرخ hit</string>
+    <string name="results_detection_false_alarm_rate">نرخ false alarm</string>
+    <string name="results_detection_miss_rate">نرخ miss</string>
+    <string name="results_detection_correct_rejection_rate">نرخ correct rejection</string>
+    <string name="results_detection_dprime">d′ (حساسیت)</string>
+    <string name="results_detection_criterion">c (معیار پاسخ)</string>
+    <string name="results_detection_counts_title">شمارش‌های SDT</string>
+    <string name="results_detection_hits">hit</string>
+    <string name="results_detection_misses">miss</string>
+    <string name="results_detection_false_alarms">false alarm</string>
+    <string name="results_detection_correct_rejections">correct rejection</string>
+    <string name="results_detection_signal">سیگنال</string>
+    <string name="results_detection_noise">نویز</string>
+    <string name="results_detection_interpretation">d′ = %1$s و c = %2$s است. d′ حساسیت ادراکی و c تمایل پاسخ را نشان می‌دهد. یک جلسه، سنجه پایدار ادراک تو را ثابت نمی‌کند.</string>
+    <string name="results_detection_limitation">این نتایج فقط برای همین نسخه پروتکل و همین دستگاه معتبر است. سطح دشواری ثابت است و کالیبراسیون تطبیقی ندارد. این اعداد تشخیص پزشکی یا سنجه هوش نیستند. نسخه فارسی این آزمون هنوز اعتبارسنجی مستقل ندارد.</string>
 </resources>
