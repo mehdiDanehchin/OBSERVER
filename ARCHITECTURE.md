@@ -1,5 +1,9 @@
 # Architecture
 
+> [!NOTE]
+> This document describes the current implemented architecture. Decision records are in
+> [`docs/adr/`](docs/adr/); planned experiments are not part of this architecture yet.
+
 ## Dependency rule
 
 ```

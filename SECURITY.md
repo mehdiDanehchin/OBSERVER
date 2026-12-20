@@ -1,5 +1,9 @@
 # Security Policy
 
+> [!IMPORTANT]
+> OBSERVER is a pre-release research prototype. Never attach participant data, `observer.db`
+> databases, exports, keystores or credentials to an issue, pull request or discussion.
+
 ## Status
 
 OBSERVER is a pre-release research prototype. There is no supported stable release; security

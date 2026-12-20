@@ -7,6 +7,16 @@ experimental paradigms, but this implementation has not been validated. This pag
 scientific status that applies to the source code in this repository. It is not a substitute for
 expert review, a pilot study, or psychometric validation.
 
+> [!WARNING]
+> **Not validated.** No expert review, usability pilot, reliability study, validity study, norm
+> group or independent replication is documented. Do not use OBSERVER or its results for diagnosis,
+> IQ/personality assessment, or clinical, educational or employment decisions.
+
+> [!IMPORTANT]
+> Three critical findings remain unresolved: `AUD-C01` (governing-specification conflicts),
+> `AUD-C02` (P04 stimulus contrast/background), and `AUD-C03` (P04 readiness gate/feedback declared
+> but not executed). No fix has been approved or implemented.
+
 ## Evidence level: L0
 
 What is supported:

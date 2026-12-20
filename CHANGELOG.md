@@ -1,5 +1,31 @@
 # Changelog
 
+> [!NOTE]
+> Earlier entries below (`0.3.0`, `0.2.0`, `0.1.1`, `0.1.0`) are internal development-milestone
+> labels recorded during the project's evolution. The initial public source release below uses the
+> Android application version (`0.1.0`) and does not imply scientific validation.
+
+## Public source release — 2026-12-20 (app version `0.1.0`)
+
+Added:
+
+- Public release documentation: `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `PRIVACY.md`,
+  `SCIENTIFIC_STATUS.md`, `docs/architecture/OVERVIEW.md`, `docs/experiments/README.md`,
+  `docs/scientific-methodology/` (status, experiment catalogue, decisions, validation roadmap),
+  `docs/research/DEVELOPMENT_HISTORY.md`, `docs/development/BUILD_AND_TEST.md`,
+  `docs/release/RELEASE_POLICY.md`, and real UI screenshots in `docs/assets/screenshots/`.
+- Public disclosure of the L0 scientific evidence status and unresolved critical findings
+  (`AUD-C01`, `AUD-C02`, `AUD-C03`); no validation claim is made.
+- Release gitignore rules for APK/AAB, keystores, logs, env files and Python caches.
+- GitHub Actions branch trigger aligned with `main`.
+
+Changed:
+
+- Sanitized machine-specific paths, host names and emulator session identifiers from public
+  implementation reports; no protocol, scoring, timing, stimulus or schema change was made.
+- README now documents architecture, the eight implemented experiments, screenshots, validation
+  status, limitations and the no-license status.
+
 ## 0.3.0 — M2 stage 2: registry integration and P02
 
 Added:

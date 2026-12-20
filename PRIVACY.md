@@ -1,5 +1,13 @@
 # Privacy
 
+> [!NOTE]
+> OBSERVER is offline-first: the Android manifest declares no `INTERNET` permission, contains no
+> analytics or advertising SDK, and has Android backup disabled.
+
+> [!WARNING]
+> Exported CSV/JSON files contain raw responses and device/session metadata. Treat exports as
+> potentially identifying research data and never publish participant exports or databases.
+
 OBSERVER is an offline-first Android application. This document describes the data behaviour of
 the source in this repository.
 
