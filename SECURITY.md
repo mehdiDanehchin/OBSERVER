@@ -7,7 +7,7 @@
 ## Status
 
 OBSERVER is a pre-release research prototype. There is no supported stable release; security
-fixes are applied to the `master` branch.
+fixes are applied to the `main` branch.
 
 ## Reporting a vulnerability
 

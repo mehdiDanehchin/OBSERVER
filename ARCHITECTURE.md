@@ -44,6 +44,14 @@ IDLE -> INSTRUCTIONS -> PRACTICE -> READINESS -> READY -> RUNNING -> COMPLETED
         ABORTED (from INSTRUCTIONS/PRACTICE/READINESS/READY/RUNNING/PAUSED), FAILED
 ```
 
+> [!IMPORTANT]
+> The `READINESS` state is a **general session/workflow stage** (the readiness block of trials
+> before the main block). It is **not** a scientific Readiness Gate: the engine does not evaluate
+> participant accuracy, does not repeat practice on failure, and does not show readiness feedback.
+> For P04, the 60% threshold, practice-repeat logic and readiness feedback declared in protocol
+> 1.1.0 are unresolved (`AUD-C03`) and are not implemented. The presence of a readiness state does
+> not mean those requirements exist.
+
 Submission is accepted only in `PRACTICE`, `READINESS` and `RUNNING`; pause works in
 practice, readiness and running; resume only in `PAUSED`; abort in all active states.
 Every transition is recorded in the in-memory event log with a monotonic timestamp.

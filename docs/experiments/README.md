@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > All experiments are at evidence level **L0** (implementation based on published paradigms; not
 > validated). Several protocols differ from the governing Super Prompt/roadmap designs; see
-> [`AUD-C01`](../scientific-methodology/SCIENTIFIC_STATUS.md#aud-c01--conflicts-between-governing-specifications-and-implemented-protocols).
+> [`open scientific audit findings`](../scientific-methodology/SCIENTIFIC_STATUS.md#open-scientific-audit-findings).
 > Do not use results as diagnosis, an IQ/personality measure or a validated ability score.
 
 ## Implemented experiments

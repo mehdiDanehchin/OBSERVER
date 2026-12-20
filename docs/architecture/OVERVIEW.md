@@ -49,6 +49,12 @@ IDLE → INSTRUCTIONS → PRACTICE → READINESS → READY → RUNNING → COMPL
 ABORTED (from active states) / FAILED
 ```
 
+> [!IMPORTANT]
+> `READINESS` is a general workflow/session state — the block of readiness trials before the main
+> block — **not** a scientific Readiness Gate. The engine does not evaluate accuracy, repeat
+> practice or display readiness feedback. P04's 60% threshold, practice-repeat logic and readiness
+> feedback remain unresolved (`AUD-C03`) and are not implemented.
+
 Practice and readiness trials are excluded from analysis. The engine records lifecycle events with
 monotonic timestamps.
 

@@ -83,6 +83,32 @@ claim is supported.
 > scenarios and stimuli have not been participant-validated. Colour-vision deficiency may affect
 > performance. Device display, refresh rate and input latency affect reaction times.
 
+## Technology stack
+
+> [!NOTE]
+> Verified from the Gradle configuration, source code and CI workflow. Badges describe the current
+> build tooling only; they are not certifications, scientific-validation claims or production-
+> readiness claims.
+
+**Core application stack**
+
+![Kotlin 2.3.0](https://img.shields.io/badge/Kotlin-2.3.0-7F52FF?logo=kotlin&logoColor=white)
+![Android SDK 36](https://img.shields.io/badge/Android-SDK%2036-34A853?logo=android&logoColor=white)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-2025.09.00-4285F4?logo=jetpackcompose&logoColor=white)
+![Material 3](https://img.shields.io/badge/Material%203-UI-757575?logo=materialdesign&logoColor=white)
+![Room 2.8.5](https://img.shields.io/badge/Room-2.8.5-4CAF50)
+![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?logo=sqlite&logoColor=white)
+![Kotlin Coroutines 1.10.2](https://img.shields.io/badge/Kotlin%20Coroutines-1.10.2-7F52FF?logo=kotlin&logoColor=white)
+
+**Build, testing and CI**
+
+![Gradle 9.4.1](https://img.shields.io/badge/Gradle-9.4.1-02303A?logo=gradle&logoColor=white)
+![Kotlin DSL](https://img.shields.io/badge/Kotlin%20DSL-Build-7F52FF)
+![KSP 2.3.15](https://img.shields.io/badge/KSP-2.3.15-4285F4)
+![JUnit 4.13.2](https://img.shields.io/badge/JUnit-4.13.2-25A162?logo=junit5&logoColor=white)
+![AndroidX Test](https://img.shields.io/badge/AndroidX%20Test-1.3.0-3DDC84?logo=android&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI-2088FF?logo=githubactions&logoColor=white)
+
 ## Technical architecture
 
 OBSERVER is a multi-module Kotlin/Android project using Jetpack Compose and Room.
@@ -100,6 +126,13 @@ OBSERVER is a multi-module Kotlin/Android project using Jetpack Compose and Room
 
 - **Engine:** a pure Kotlin state machine handles instructions → practice → readiness → main →
   completion, with pause/resume/abort and two-phase submit/persist/advance.
+
+> [!IMPORTANT]
+> The `READINESS` engine state is a **workflow stage** — the readiness block of trials — not a
+> scientific **Readiness Gate**. The app does not evaluate participant accuracy, repeat practice or
+> show readiness feedback. P04 protocol 1.1.0's 60% threshold, practice-repeat logic and feedback
+> remain unresolved (`AUD-C03`) and are not implemented.
+
 - **Presentation:** MVVM with immutable `UiState`, `StateFlow` and one-shot navigation/share
   effects. The runner UI never computes scores or writes Room directly.
 - **Storage:** Room schema v2 for sessions, trial responses, session events and consent records;
