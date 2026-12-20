@@ -32,7 +32,9 @@ network, adjust repository ordering in `settings.gradle.kts`.
 | Debug APK | `./gradlew :app:assembleDebug` | BUILD SUCCESSFUL |
 | Android lint | `./gradlew :app:lintDebug` | 0 errors, 15 warnings |
 | P04 module tests | `./gradlew :experiments:changedetection:test` | 32 tests, 0 failures |
-| Full build/lint/test gate | `./gradlew test :app:assembleDebug :app:lintDebug --no-daemon` | BUILD SUCCESSFUL (2m 4s) |
+| App instrumented tests | `./gradlew :app:connectedDebugAndroidTest` | 14 tests on `Test_emu`, 0 failures |
+| Database instrumented tests | `./gradlew :core:database:connectedDebugAndroidTest` | 6 tests on `Test_emu`, 0 failures |
+| Full build/lint/test gate | `./gradlew test :app:assembleDebug :app:lintDebug --no-daemon` | BUILD SUCCESSFUL (8s; 519 tasks up-to-date) |
 | App launch | install + `am start` on `Test_emu` | launched; no crash in inspected logcat |
 
 Lint warnings are dependency/version hygiene (`GradleDependency`, `NewerVersionAvailable`,
@@ -40,8 +42,8 @@ Lint warnings are dependency/version hygiene (`GradleDependency`, `NewerVersionA
 
 ## Not covered by these checks
 
-- The full instrumented/Compose test suite requires an emulator and was not re-run in the final
-  public-release gate.
+- Instrumented tests require an emulator; the 2026-12-20 release verification ran 14 app tests and
+  6 database tests on `Test_emu` with 0 failures. CI does not run instrumented tests.
 - No photodiode/high-speed-camera timing validation exists.
 - Passing tests do not establish scientific validity; see
   [`docs/scientific-methodology/SCIENTIFIC_STATUS.md`](../scientific-methodology/SCIENTIFIC_STATUS.md).

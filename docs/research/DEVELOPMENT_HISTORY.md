@@ -151,8 +151,8 @@ Screenshots are in [`docs/assets/screenshots/`](../assets/screenshots/).
   0 failures/errors/skips; `:app:assembleDebug` succeeded; `:app:lintDebug` reported 0 errors and
   15 warnings (dependency/version hygiene).
 - The app was built, installed and launched on `Test_emu` during the release work; P04 module tests
-  passed 32/32. The full instrumented suite was not re-run as part of the final public-release
-  verification (emulator/device availability must be confirmed and results reported honestly).
+  passed 32/32. The final public-release verification ran the app instrumented suite (14 tests) and
+  the database instrumented suite (6 tests) on `Test_emu`: 20 tests, 0 failures.
 - Passing engineering tests does not establish scientific validity.
 
 ## 8.10 Scientific integrity audits
