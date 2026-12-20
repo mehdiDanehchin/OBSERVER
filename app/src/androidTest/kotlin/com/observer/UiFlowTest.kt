@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -66,15 +67,23 @@ class UiFlowTest {
         composeRule.onNode(isToggleable()).performClick()
         composeRule.onNodeWithText("شروع").performClick()
         composeRule.waitUntil(10_000) {
-            composeRule.onAllNodesWithText("شروع جلسه جدید").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("ادراک").fetchSemanticsNodes().isNotEmpty()
         }
     }
 
-    private fun startSession() {
+    private fun openDomain(title: String) {
         composeRule.waitUntil(10_000) {
-            composeRule.onAllNodesWithText("شروع جلسه جدید").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("شروع جلسه جدید").performClick()
+        composeRule.onNodeWithText(title).performClick()
+    }
+
+    private fun startSession() {
+        openDomain("ادراک")
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithText("آزمون استروپ").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("آزمون استروپ").performClick()
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithText("شروع تمرین").fetchSemanticsNodes().isNotEmpty()
         }
@@ -99,12 +108,36 @@ class UiFlowTest {
     fun consentToHomeToExperiment() {
         launch().use {
             acceptConsent()
-            composeRule.onNodeWithText("شروع جلسه جدید").assertIsDisplayed()
-            composeRule.onNodeWithText("شروع جلسه جدید").performClick()
+            composeRule.onNodeWithText("حوزه‌های شناختی").assertIsDisplayed()
+            openDomain("ادراک")
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("آزمون استروپ").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("آزمون استروپ").performClick()
             composeRule.waitUntil(10_000) {
                 composeRule.onAllNodesWithText("شروع تمرین").fetchSemanticsNodes().isNotEmpty()
             }
             composeRule.onNodeWithText("راهنمای آزمون").assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun homeShowsDomainsAndOnlyDomainExperiments() {
+        launch().use {
+            acceptConsent()
+            composeRule.onNodeWithText("حوزه‌های شناختی").assertIsDisplayed()
+            composeRule.onAllNodesWithText("آزمون استروپ").assertCountEquals(0)
+            openDomain("ادراک")
+            composeRule.onNodeWithText("آزمون استروپ").assertIsDisplayed()
+            composeRule.onNodeWithText("آزمون تشخیص سیگنال").assertIsDisplayed()
+            composeRule.onAllNodesWithText("آزمون تشخیص تغییر حافظه بینایی").assertCountEquals(0)
+            composeRule.onNodeWithText("بازگشت").performClick()
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("حوزه‌های شناختی").fetchSemanticsNodes().isNotEmpty()
+            }
+            openDomain("حافظه")
+            composeRule.onNodeWithText("آزمون تشخیص تغییر حافظه بینایی").assertIsDisplayed()
+            composeRule.onAllNodesWithText("آزمون استروپ").assertCountEquals(0)
         }
     }
 
@@ -153,10 +186,136 @@ class UiFlowTest {
         }
     }
 
+    private fun pressSystemBack(scenario: ActivityScenario<MainActivity>) {
+        scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        composeRule.waitForIdle()
+    }
+
+    @Test
+    fun instructionsBackCancelKeepsInstructions() {
+        launch().use { scenario ->
+            acceptConsent()
+            openDomain("ادراک")
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("آزمون استروپ").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("آزمون استروپ").performClick()
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("راهنمای آزمون").fetchSemanticsNodes().isNotEmpty()
+            }
+
+            pressSystemBack(scenario)
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("جلسه پایان یابد؟").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("بازگشت").performClick()
+            composeRule.waitForIdle()
+
+            composeRule.onNodeWithText("راهنمای آزمون").assertIsDisplayed()
+            composeRule.onAllNodesWithText("جلسه پایان یابد؟").assertCountEquals(0)
+        }
+    }
+
+    @Test
+    fun instructionsBackConfirmReturnsToDomain() {
+        launch().use { scenario ->
+            acceptConsent()
+            openDomain("ادراک")
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("آزمون استروپ").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("آزمون استروپ").performClick()
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("راهنمای آزمون").fetchSemanticsNodes().isNotEmpty()
+            }
+
+            pressSystemBack(scenario)
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("جلسه پایان یابد؟").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("پایان دادن").performClick()
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("آزمون‌ها").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("آزمون استروپ").assertIsDisplayed()
+
+            val graph = (context.applicationContext as ObserverApplication).graph
+            val sessions = runBlocking {
+                (graph.repository.getSessions() as ObserverResult.Success).value
+            }
+            assertEquals(1, sessions.size)
+            assertEquals(SessionStatus.ABORTED, sessions.single().status)
+        }
+    }
+
+    @Test
+    fun practiceBackAbortReturnsToDomain() {
+        launch().use { scenario ->
+            acceptConsent()
+            startSession()
+            waitForStimulus(0)
+
+            pressSystemBack(scenario)
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("جلسه پایان یابد؟").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("پایان دادن").performClick()
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("آزمون‌ها").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("آزمون استروپ").assertIsDisplayed()
+
+            val graph = (context.applicationContext as ObserverApplication).graph
+            val sessions = runBlocking {
+                (graph.repository.getSessions() as ObserverResult.Success).value
+            }
+            assertEquals(1, sessions.size)
+            assertEquals(SessionStatus.ABORTED, sessions.single().status)
+        }
+    }
+
+    @Test
+    fun resumedSessionBackAbortReturnsHome() {
+        val first = launch()
+        try {
+            acceptConsent()
+            startSession()
+            answerTrial(0)
+        } finally {
+            first.close()
+        }
+        launch().use { scenario ->
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("ادامه جلسه").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("ادامه جلسه").performClick()
+            composeRule.waitUntil(20_000) {
+                composeRule.onAllNodesWithTag("stimulus_1").fetchSemanticsNodes().isNotEmpty()
+            }
+
+            pressSystemBack(scenario)
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("جلسه پایان یابد؟").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("پایان دادن").performClick()
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithText("حوزه‌های شناختی").fetchSemanticsNodes().isNotEmpty()
+            }
+
+            val graph = (context.applicationContext as ObserverApplication).graph
+            val sessions = runBlocking {
+                (graph.repository.getSessions() as ObserverResult.Success).value
+            }
+            assertEquals(1, sessions.size)
+            assertEquals(SessionStatus.ABORTED, sessions.single().status)
+        }
+    }
+
     @Test
     fun visualSearchRunsThroughTheSameEngine() {
         launch().use {
             acceptConsent()
+            openDomain("ادراک")
             composeRule.waitUntil(10_000) {
                 composeRule.onAllNodesWithText("آزمون جستجوی دیداری").fetchSemanticsNodes().isNotEmpty()
             }
@@ -191,6 +350,7 @@ class UiFlowTest {
     fun signalDetectionRunsThroughTheSameEngine() {
         launch().use {
             acceptConsent()
+            openDomain("ادراک")
             composeRule.waitUntil(10_000) {
                 composeRule.onAllNodesWithText("آزمون تشخیص سیگنال").fetchSemanticsNodes().isNotEmpty()
             }
@@ -260,10 +420,11 @@ class UiFlowTest {
     fun changeDetectionEndToEndWithExport() {
         launch().use {
             acceptConsent()
+            openDomain("حافظه")
             composeRule.waitUntil(10_000) {
-                composeRule.onAllNodesWithText("آزمون تشخیص تغییر").fetchSemanticsNodes().isNotEmpty()
+                composeRule.onAllNodesWithText("آزمون تشخیص تغییر حافظه بینایی").fetchSemanticsNodes().isNotEmpty()
             }
-            composeRule.onNodeWithText("آزمون تشخیص تغییر").performClick()
+            composeRule.onNodeWithText("آزمون تشخیص تغییر حافظه بینایی").performClick()
             composeRule.waitUntil(10_000) {
                 composeRule.onAllNodesWithText("راهنمای تشخیص تغییر").fetchSemanticsNodes().isNotEmpty()
             }
@@ -374,9 +535,12 @@ class UiFlowTest {
             assertTrue("CSV BOM", csv.startsWith("\uFEFF"))
             val lines = csv.removePrefix("\uFEFF").trimEnd().split("\n")
             assertEquals(1 + 140, lines.size)
+            assertTrue(lines.first().contains("protocol_version"))
+            assertTrue(lines.first().contains("protocol_hash"))
             assertTrue(lines.first().contains("stimulus_payload"))
             val rows = lines.drop(1)
-            assertEquals((0 until 140).map { it.toString() }, rows.map { it.split(",")[1] })
+            // session_id, protocol_version, protocol_hash, trial_index, …
+            assertEquals((0 until 140).map { it.toString() }, rows.map { it.split(",")[3] })
             assertTrue("payload format", rows.all { it.contains("v2|size=") })
 
             val root = org.json.JSONObject(json)
@@ -447,10 +611,11 @@ class UiFlowTest {
     fun p04RealClockProbe() {
         launch().use {
             acceptConsent()
+            openDomain("حافظه")
             composeRule.waitUntil(10_000) {
-                composeRule.onAllNodesWithText("آزمون تشخیص تغییر").fetchSemanticsNodes().isNotEmpty()
+                composeRule.onAllNodesWithText("آزمون تشخیص تغییر حافظه بینایی").fetchSemanticsNodes().isNotEmpty()
             }
-            composeRule.onNodeWithText("آزمون تشخیص تغییر").performClick()
+            composeRule.onNodeWithText("آزمون تشخیص تغییر حافظه بینایی").performClick()
             composeRule.waitUntil(10_000) {
                 composeRule.onAllNodesWithText("راهنمای تشخیص تغییر").fetchSemanticsNodes().isNotEmpty()
             }

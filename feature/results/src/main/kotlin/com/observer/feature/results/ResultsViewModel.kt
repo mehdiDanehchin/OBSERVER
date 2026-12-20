@@ -8,6 +8,18 @@ import com.observer.core.model.ObserverResult
 import com.observer.core.model.SessionId
 import com.observer.core.model.SessionRepository
 import com.observer.core.model.TrialResponse
+import com.observer.experiments.capture.CaptureAnalysis
+import com.observer.experiments.capture.CaptureMetrics
+import com.observer.experiments.capture.CaptureProtocol
+import com.observer.experiments.baserate.BaseRateAnalysis
+import com.observer.experiments.baserate.BaseRateMetrics
+import com.observer.experiments.baserate.BaseRateProtocol
+import com.observer.experiments.bayes.BayesAnalysis
+import com.observer.experiments.bayes.BayesMetrics
+import com.observer.experiments.bayes.BayesProtocol
+import com.observer.experiments.confirmationbias.ConfirmationAnalysis
+import com.observer.experiments.confirmationbias.ConfirmationBiasProtocol
+import com.observer.experiments.confirmationbias.ConfirmationMetrics
 import com.observer.experiments.stroop.StroopAnalysis
 import com.observer.experiments.stroop.StroopMetrics
 import com.observer.experiments.signaldetection.DetectionMetrics
@@ -31,6 +43,10 @@ data class ResultsUiState(
     val searchMetrics: SearchMetrics? = null,
     val detectionMetrics: DetectionMetrics? = null,
     val changeDetectionMetrics: ChangeDetectionMetrics? = null,
+    val captureMetrics: CaptureMetrics? = null,
+    val baseRateMetrics: BaseRateMetrics? = null,
+    val bayesMetrics: BayesMetrics? = null,
+    val confirmationMetrics: ConfirmationMetrics? = null,
     val error: String? = null,
     val exporting: Boolean = false,
     val showDeleteConfirm: Boolean = false,
@@ -85,6 +101,46 @@ class ResultsViewModel(
                     session = loadedSession,
                     responses = loadedResponses,
                     changeDetectionMetrics = ChangeDetectionAnalysis.analyze(loadedResponses),
+                )
+                "P05" -> ResultsUiState(
+                    loading = false,
+                    session = loadedSession,
+                    responses = loadedResponses,
+                    captureMetrics = CaptureAnalysis.analyze(
+                        loadedResponses,
+                        CaptureProtocol.protocol,
+                        loadedSession.protocolHash.value,
+                    ),
+                )
+                "R01" -> ResultsUiState(
+                    loading = false,
+                    session = loadedSession,
+                    responses = loadedResponses,
+                    baseRateMetrics = BaseRateAnalysis.analyze(
+                        loadedResponses,
+                        BaseRateProtocol.protocol,
+                        loadedSession.protocolHash.value,
+                    ),
+                )
+                "R02" -> ResultsUiState(
+                    loading = false,
+                    session = loadedSession,
+                    responses = loadedResponses,
+                    bayesMetrics = BayesAnalysis.analyze(
+                        loadedResponses,
+                        BayesProtocol.protocol,
+                        loadedSession.protocolHash.value,
+                    ),
+                )
+                "R03" -> ResultsUiState(
+                    loading = false,
+                    session = loadedSession,
+                    responses = loadedResponses,
+                    confirmationMetrics = ConfirmationAnalysis.analyze(
+                        loadedResponses,
+                        ConfirmationBiasProtocol.protocol,
+                        loadedSession.protocolHash.value,
+                    ),
                 )
                 else -> ResultsUiState(
                     loading = false,

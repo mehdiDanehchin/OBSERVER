@@ -1,7 +1,6 @@
 # P04 — Visual working memory change detection
 
 Status: **Implemented (Stage 4D).** Protocol 1.1.0 · Scoring 1.0.0 · Domain: memory · Evidence level: L0.
-Version: protocol 1.1.0 · Scoring 1.0.0 · Domain: memory · Evidence level: L0.
 
 ---
 
@@ -599,4 +598,3 @@ implementation.
   invalid responses in the denominator exactly as P02/P03 do. These points are recorded
   with recommendations in `docs/adr/0010-p04-protocol-scoring-payload.md`; no scoring rule
   was changed on assumption.
-EOF

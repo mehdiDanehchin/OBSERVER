@@ -1,8 +1,7 @@
 # P05 — Attentional capture by an irrelevant colour singleton
 
-Status: **Design (Stage 5A). Not implemented.** Proposed protocol 1.0.0 · proposed
-scoring 1.0.0 · Domain: perception · Evidence level: L0 (design only; no independent
-validation).
+Status: **Implemented (Stage 5B).** Protocol 1.0.0 · scoring 1.0.0 · Domain: perception ·
+Evidence level: L0 (implementation only; no independent validation).
 
 Decision status: **D01–D13, D15–D19 and D20–D22 approved; D14 rejected; 0 proposed.**
 The consolidated `docs/P05_DECISION_REGISTER.md` is authoritative for decision IDs, counts,
@@ -385,6 +384,10 @@ be a long target-present run even though the cell code changes.
 ### 6.1 Seeded generation
 
 - Generation uses `kotlin.random.Random(sessionSeed)`, matching P01–P04.
+- Implementation note (Stage 5B): the code uses the pinned in-module `capture-xorwow-v1`
+  stream, documented as reproducing the Kotlin 2.3.0 `Random(seed)` stream for the tested
+  seeds; the algorithm identifier is part of the hashed parameters. This note records the
+  executed implementation, not a change to the approved statistical model.
 - The full trial list is built before the first trial and stored with the session.
 - The seed is stored in `experiment_sessions.randomSeed`, so a session can be regenerated
   exactly.

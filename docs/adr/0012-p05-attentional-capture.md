@@ -256,10 +256,9 @@ proposed for v1. They remain available if the user changes the relevant decision
 
 ## Implementation status
 
-Not implemented. Stage 5A is design only. Protocol version `1.0.0` and scoring version
-`1.0.0` are proposed; the hash is not computed and the protocol is not registered until
-Stage 5B executes the documented procedure. No P05 test, build, device session or export
-validation has been executed or claimed.
+Implemented in Stage 5B. Protocol version `1.0.0` and scoring version `1.0.0` are registered
+with a computed hash; tests, build, a device session and export/database validation are
+reported in `docs/reports/P05_STAGE5B_IMPLEMENTATION_REPORT.md`.
 
 ## Open questions
 

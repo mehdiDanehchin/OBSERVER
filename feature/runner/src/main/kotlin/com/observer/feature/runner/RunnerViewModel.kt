@@ -10,6 +10,7 @@ import com.observer.core.model.DeviceProfile
 import com.observer.core.model.ExperimentProtocol
 import com.observer.core.model.ExperimentSession
 import com.observer.core.model.InkColor
+import com.observer.core.model.ItemGeometrySpec
 import com.observer.core.model.MonoClock
 import com.observer.core.model.ObserverResult
 import com.observer.core.model.ParticipantId
@@ -21,6 +22,7 @@ import com.observer.core.model.TrialSpec
 import com.observer.core.model.parameterLong
 import com.observer.core.timing.FrameSampler
 import com.observer.core.timing.FrameTimer
+import com.observer.core.timing.TimingQuality
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -54,11 +56,27 @@ data class RunnerUiState(
     val totalInBlock: Int = 0,
     val savedResponses: Int = 0,
     val isSubmitting: Boolean = false,
+    /** True only after the engine has accepted a presentation timestamp for this trial. */
+    val stimulusPresented: Boolean = false,
     val error: String? = null,
     /** P04 presentation timings in milliseconds, read from the protocol. Zero when unused. */
     val fixationMs: Long = 0L,
     val encodingMs: Long = 0L,
     val retentionMs: Long = 0L,
+    /**
+     * Immutable presentation geometry supplied by the selected registry entry; `null` when the
+     * experiment declares none. Session-constant: copied through every state update, never
+     * re-derived here.
+     */
+    val itemGeometry: ItemGeometrySpec? = null,
+    /** The participant's most recent answer, used by sequential tasks to show the prior estimate. */
+    val previousAnswer: String? = null,
+    /**
+     * Answers recorded so far in this session, in trial order (`answers[i]` is the answer to the
+     * trial with index `i`). Sequential scenarios read earlier selections from here; nulls do
+     * not occur because the engine only advances after a persisted answer.
+     */
+    val answers: List<String> = emptyList(),
 )
 
 sealed interface RunnerEffect {
@@ -76,6 +94,8 @@ class RunnerViewModel(
     private val applicationVersion: String,
     private val protocol: ExperimentProtocol,
     private val generator: TrialGenerator,
+    /** Optional presentation geometry carried by the selected registry entry. */
+    private val itemGeometry: ItemGeometrySpec? = null,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(RunnerUiState())
@@ -120,7 +140,7 @@ class RunnerViewModel(
             status = SessionStatus.RUNNING,
             totalMainTrials = protocol.design.mainTrialCount,
             resumeCount = 0,
-            timingQuality = deviceProfile.refreshRateHz.toString(),
+            timingQuality = TimingQuality.describe(deviceProfile.refreshRateHz),
             device = deviceProfile,
             lastHeartbeatAtEpochMillis = System.currentTimeMillis(),
         )
@@ -138,6 +158,7 @@ class RunnerViewModel(
                     fixationMs = protocolFixationMs,
                     encodingMs = protocolEncodingMs,
                     retentionMs = protocolRetentionMs,
+                    itemGeometry = itemGeometry,
                 )
                 startHeartbeat()
             }
@@ -176,6 +197,8 @@ class RunnerViewModel(
             fixationMs = protocolFixationMs,
             encodingMs = protocolEncodingMs,
             retentionMs = protocolRetentionMs,
+            itemGeometry = itemGeometry,
+            answers = restored.responses.map { it.userAnswer },
         )
         startHeartbeat()
     }
@@ -199,6 +222,7 @@ class RunnerViewModel(
         viewModelScope.launch {
             val timestamp = frameTimer.awaitFrameNanos()
             engine?.present(timestamp)
+            _state.value = _state.value.copy(stimulusPresented = engine?.isStimulusPresented == true)
             // Count frames only while the stimulus is on screen, from the presentation frame on.
             frameSampler = FrameSampler(deviceProfile.refreshRateHz).also { it.start() }
         }
@@ -294,6 +318,10 @@ class RunnerViewModel(
             trialNumber = current.trialNumberInBlock(),
             totalInBlock = current.blockTrials.size,
             savedResponses = current.responses.size,
+            isSubmitting = false,
+            stimulusPresented = current.isStimulusPresented,
+            previousAnswer = current.responses.lastOrNull()?.userAnswer,
+            answers = current.responses.map { it.userAnswer },
             error = null,
         )
     }

@@ -61,7 +61,7 @@ object StroopProtocol {
                 secondaryReferences = listOf(
                     ScientificSource("MacLeod, C. M. (1991). Half a century of research on the Stroop effect: An integrative review. Psychological Bulletin, 109(2), 163-203."),
                 ),
-                knownReliability = "پایایی آزمون-بازآزمون در ادبیات گزارش شده است؛ برای این پیاده‌سازی فارسی هنوز سنجیده نشده است.",
+                knownReliability = "برای این پیاده‌سازی فارسی سنجیده نشده است؛ هیچ ادعای پایایی ندارد.",
                 knownValidity = "این پیاده‌سازی بر پایه الگوی منتشرشده است (سطح شواهد L0). اعتبارسنجی مستقل انجام نشده است.",
                 limitations = listOf(
                     "یک جلسه، سنجه پایدار کنترل شناختی نیست.",

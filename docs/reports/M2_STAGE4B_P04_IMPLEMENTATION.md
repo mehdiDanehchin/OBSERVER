@@ -25,7 +25,8 @@
 
 ## 3. Protocol and scoring specifications
 
-- Experiment id `P04`, domain `MEMORY`, protocol/scoring version `1.0.0`.
+- Experiment id `P04`, domain `MEMORY`, protocol/scoring version `1.0.0` at Stage 4B
+  (the current protocol after Stage 4D is `1.1.0`; scoring remains `1.0.0`).
 - 12 practice, 8 readiness, 120 main trials. 60 change / 60 no-change; 20 per cell.
 - Set sizes 4, 6, 8. Encoding 250 ms, retention 1000 ms, test until response.
 - Scoring: accuracy overall and by set size; RT median and MAD for correct valid
@@ -68,12 +69,10 @@
 
 - Timed presentation depends on Compose delays; dropped frames are not separately
   counted for the sample window.
-- Results screen P04 display is basic and reuses P03 strings in places.
+- Results screen P04 originally reused P03 strings in places; this was corrected in the
+  2026-12-20 scientific remediation (see the remediation report).
 
 ## 10. Git commit hash
 
-- ca9ffb34154aa999228230d806ef67eb4de9a013
-```
-
-Then commit? The instruction says use meaningful commits. Let's commit the changes. Need check git status.<|end|><|start|> fileList all changed files. Commit.<|end|><|start|>Assistant to=run_terminal_command<|channel|>analysis <|constrain|>xml<|message|><rfl:parameter name="command">
-git add -A && git status --short | head -50
+- ca9ffb34154aa999228230d806ef67eb4de9a013 (historical Stage 4B commit reference; the
+  current working tree is uncommitted)

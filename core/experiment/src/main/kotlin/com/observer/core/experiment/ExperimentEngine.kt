@@ -67,6 +67,9 @@ class ExperimentEngine(
     val responses: List<TrialResponse> get() = storedResponses.toList()
     val events: List<EngineEvent> get() = eventLog.toList()
 
+    /** True only after a presentation timestamp has been accepted for the current trial. */
+    val isStimulusPresented: Boolean get() = presentedAtNanos != null
+
     val blockTrials: List<TrialSpec>
         get() {
             val block = when (state) {
@@ -175,6 +178,10 @@ class ExperimentEngine(
             // record can always be reconstructed. P01/P03 carry none and stay empty.
             stimulusPayload = trial.stimulus.search?.encode()
                 ?: trial.stimulus.changeDetection?.encode()
+                ?: trial.stimulus.capture?.encode()
+                ?: trial.stimulus.reasoning?.payload()?.encode()
+                ?: trial.stimulus.bayes?.payload()?.encode()
+                ?: trial.stimulus.confirmation?.payload()?.encode()
                 ?: "",
         )
         pendingResponse = response
@@ -233,6 +240,7 @@ class ExperimentEngine(
 
     fun abort(reason: String): Boolean {
         if (state !in listOf(
+                ExperimentState.INSTRUCTIONS,
                 ExperimentState.PRACTICE,
                 ExperimentState.READINESS,
                 ExperimentState.READY,

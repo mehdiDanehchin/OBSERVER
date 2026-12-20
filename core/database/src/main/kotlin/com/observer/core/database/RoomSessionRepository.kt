@@ -87,6 +87,13 @@ class RoomSessionRepository(
         )
     }
 
+    override suspend fun recordConsent(
+        version: String,
+        acceptedAtEpochMillis: Long,
+    ): ObserverResult<Unit> = execute {
+        dao.insertConsent(ConsentEntity(version, acceptedAtEpochMillis))
+    }
+
     override suspend fun deleteAllSessions(): ObserverResult<Unit> = execute {
         dao.deleteAllSessions()
     }
@@ -153,6 +160,7 @@ internal fun SessionEntity.toModel() = ExperimentSession(
         screenHeightPx = screenHeightPx,
     ),
     lastHeartbeatAtEpochMillis = lastHeartbeatAtEpochMillis,
+    abortReason = abortReason,
 )
 
 internal fun TrialResponse.toEntity() = TrialResponseEntity(

@@ -1,5 +1,10 @@
 # ADR 0002 — Monotonic frame timing
 
+> Historical note: the clock-domain decision in this ADR is superseded by ADR 0011
+> (`docs/adr/0011-monotonic-clock-domain.md`). The current implementation uses
+> `SystemClock.uptimeMillis()` on one clock domain; this document is retained as the
+> original timing rationale.
+
 ## Context
 
 Reaction time must not use wall-clock time. The presentation timestamp must reflect when

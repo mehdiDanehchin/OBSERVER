@@ -83,7 +83,7 @@ object VisualSearchProtocol {
                     "Wolfe, J. M. (1994). Guided search 2.0: A revised model of visual search. Psychonomic Bulletin & Review, 1(2), 202-238.",
                 ),
             ),
-            knownReliability = "پایایی آزمون-بازآزمون در ادبیات گزارش شده است؛ برای این پیاده‌سازی فارسی سنجیده نشده است.",
+            knownReliability = "برای این پیاده‌سازی فارسی سنجیده نشده است؛ هیچ ادعای پایایی ندارد.",
             knownValidity = "این پیاده‌سازی بر پایه الگوی منتشرشده است (سطح شواهد L0). اعتبارسنجی مستقل انجام نشده است.",
             limitations = listOf(
                 "یک جلسه، سنجه پایدار توجه نیست.",

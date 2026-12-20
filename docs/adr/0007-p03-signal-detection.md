@@ -21,5 +21,3 @@ storage and export infrastructure are shared with P01 and P02.
 - P01 and P02 behaviour is unchanged.
 - Raw P03 data stores the exact array shown.
 - UI uses the same present/absent answer buttons as P02.
-EOF
-echo done

@@ -28,7 +28,7 @@ emulator. P01 and P02 remain compatible. P04 was not started.
 
 ## Database verification
 
-Emulator session id `d3324dbd-61a0-48ee-9814-289aeb996381`.
+Emulator test session (ID withheld).
 
 - Status: COMPLETED.
 - Total trials: 140 (12 practice, 8 readiness, 120 main).

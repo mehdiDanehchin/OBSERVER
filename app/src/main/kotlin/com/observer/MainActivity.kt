@@ -28,9 +28,12 @@ import androidx.navigation.NavType
 import androidx.core.view.WindowCompat
 import com.observer.core.datastore.LanguageStore
 import com.observer.core.designsystem.ObserverTheme
+import com.observer.core.model.CognitiveDomain
 import com.observer.core.model.ExperimentId
 import com.observer.experiments.registry.ObserverExperiments
 import com.observer.feature.history.HistoryScreen
+import com.observer.feature.home.DomainScreen
+import com.observer.feature.home.ExperimentDescriptor
 import com.observer.feature.home.HomeScreen
 import com.observer.feature.onboarding.OnboardingScreen
 import com.observer.feature.results.ResultsScreen
@@ -102,6 +105,16 @@ private fun ObserverNavHost(
     val navController = rememberNavController()
     // One validated registry per screen lifetime; the runner never imports a protocol.
     val experiments = remember { ObserverExperiments.default() }
+    val experimentDescriptors = remember(experiments) {
+        experiments.all().map { entry ->
+            ExperimentDescriptor(
+                id = entry.protocol.experimentId.value,
+                titleEn = entry.protocol.titleEn,
+                titleFa = entry.protocol.titleFa,
+                domain = entry.protocol.domain,
+            )
+        }
+    }
     NavHost(
         navController = navController,
         startDestination = if (startOnboarding) "onboarding" else "home",
@@ -109,6 +122,7 @@ private fun ObserverNavHost(
         composable("onboarding") {
             OnboardingScreen(
                 preferences = graph.preferences,
+                repository = graph.repository,
                 onDone = {
                     navController.navigate("home") {
                         popUpTo("onboarding") { inclusive = true }
@@ -119,16 +133,36 @@ private fun ObserverNavHost(
         composable("home") {
             HomeScreen(
                 repository = graph.repository,
-                onStart = { navController.navigate("runner?experimentId=P01") },
-                onStartSearch = { navController.navigate("runner?experimentId=P02") },
-                onStartDetection = { navController.navigate("runner?experimentId=P03") },
-                onStartChange = { navController.navigate("runner?experimentId=P04") },
+                experiments = experimentDescriptors,
+                onOpenDomain = { domain ->
+                    navController.navigate("domain/${domain.name}")
+                },
                 onResume = { sessionId, experimentId ->
                     navController.navigate("runner?sessionId=$sessionId&experimentId=$experimentId")
                 },
                 onHistory = { navController.navigate("history") },
                 onSettings = { navController.navigate("settings") },
             )
+        }
+        composable(
+            route = "domain/{domain}",
+            arguments = listOf(navArgument("domain") { type = NavType.StringType }),
+        ) { entry ->
+            val domain = runCatching {
+                CognitiveDomain.valueOf(entry.arguments?.getString("domain").orEmpty())
+            }.getOrNull()
+            if (domain == null) {
+                navController.popBackStack()
+            } else {
+                DomainScreen(
+                    domain = domain,
+                    experiments = experimentDescriptors,
+                    onOpenExperiment = { id ->
+                        navController.navigate("runner?experimentId=$id")
+                    },
+                    onBack = { navController.popBackStack() },
+                )
+            }
         }
         composable(
             route = "runner?sessionId={sessionId}&experimentId={experimentId}",
@@ -139,9 +173,11 @@ private fun ObserverNavHost(
         ) { entry ->
             val sessionId = entry.arguments?.getString("sessionId")
             val experimentId = entry.arguments?.getString("experimentId") ?: "P01"
+            // Resolved once per destination and shared by the factory: the same registry entry
+            // supplies the protocol, the generator and the optional geometry.
+            val experiment = experiments.require(experimentId)
             val factory = viewModelFactory {
                 initializer {
-                    val experiment = experiments.require(experimentId)
                     RunnerViewModel(
                         existingSessionId = sessionId,
                         repository = graph.repository,
@@ -152,13 +188,14 @@ private fun ObserverNavHost(
                         applicationVersion = graph.applicationVersion,
                         protocol = experiment.protocol,
                         generator = experiment.generator,
+                        itemGeometry = experiment.itemGeometry,
                     )
                 }
             }
             val runnerViewModel: RunnerViewModel = viewModel(factory = factory)
             RunnerScreen(
                 viewModel = runnerViewModel,
-                onExit = { navController.popBackStack("home", inclusive = false) },
+                onExit = { navController.popBackStack() },
                 onResults = { id ->
                     navController.navigate("results/$id") {
                         popUpTo("home") { inclusive = false }

@@ -1,6 +1,10 @@
 package com.observer.core.experiment
 
 import com.observer.core.model.CognitiveDomain
+import com.observer.core.model.CaptureItem
+import com.observer.core.model.CaptureLayout
+import com.observer.core.model.CaptureRole
+import com.observer.core.model.CaptureShape
 import com.observer.core.model.ChangeDetectionItem
 import com.observer.core.model.ChangeDetectionLayout
 import com.observer.core.model.DesignSpec
@@ -21,6 +25,7 @@ import com.observer.core.model.TrialResponse
 import com.observer.core.model.TrialSpec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -77,6 +82,35 @@ private fun testTrials(): List<TrialSpec> = listOf(
     trial(6, TrialBlock.MAIN, "B"),
 )
 
+/** A valid nine-item capture array: diamond target at (0,0), circle distractor at (3,1). */
+private fun captureLayout(): CaptureLayout {
+    fun item(column: Int, row: Int, shape: CaptureShape, role: CaptureRole) = CaptureItem(
+        x = (column + 0.5f) / 6f,
+        y = (row + 0.5f) / 4f,
+        shape = shape,
+        role = role,
+    )
+    return CaptureLayout(
+        setSize = 9,
+        targetPresent = true,
+        distractorPresent = true,
+        backgroundColor = 0xFF0B0F14.toInt(),
+        baseColor = 0xFF3B82F6.toInt(),
+        distractorColor = 0xFFE5484D.toInt(),
+        items = listOf(
+            item(0, 0, CaptureShape.DIAMOND, CaptureRole.TARGET),
+            item(3, 1, CaptureShape.CIRCLE, CaptureRole.DISTRACTOR),
+            item(1, 0, CaptureShape.CIRCLE, CaptureRole.BASE),
+            item(2, 0, CaptureShape.CIRCLE, CaptureRole.BASE),
+            item(4, 0, CaptureShape.CIRCLE, CaptureRole.BASE),
+            item(5, 0, CaptureShape.CIRCLE, CaptureRole.BASE),
+            item(0, 1, CaptureShape.CIRCLE, CaptureRole.BASE),
+            item(1, 1, CaptureShape.CIRCLE, CaptureRole.BASE),
+            item(2, 1, CaptureShape.CIRCLE, CaptureRole.BASE),
+        ),
+    )
+}
+
 class ExperimentEngineTest {
 
     private fun engine(clock: FakeClock = FakeClock()) = ExperimentEngine(
@@ -106,6 +140,19 @@ class ExperimentEngineTest {
         playBlock(engine)
         assertEquals(ExperimentState.COMPLETED, engine.state)
         assertEquals(7, engine.responses.size)
+    }
+
+    @Test
+    fun `abort is accepted while instructions are showing`() {
+        val engine = engine()
+        assertEquals(ExperimentState.IDLE, engine.state)
+        assertFalse(engine.abort("before-start"))
+        assertTrue(engine.start())
+        assertEquals(ExperimentState.INSTRUCTIONS, engine.state)
+        assertTrue(engine.abort("user-abort"))
+        assertEquals(ExperimentState.ABORTED, engine.state)
+        assertNull(engine.currentTrial)
+        assertFalse(engine.startMain())
     }
 
     @Test
@@ -142,8 +189,10 @@ class ExperimentEngineTest {
         val engine = engine()
         engine.start()
         engine.beginPractice()
+        assertFalse(engine.isStimulusPresented)
         assertTrue(engine.submit("RED") is SubmitResult.StimulusNotPresented)
         engine.present()
+        assertTrue(engine.isStimulusPresented)
         assertTrue(engine.submit("") is SubmitResult.EmptyAnswer)
     }
 
@@ -271,5 +320,91 @@ class ExperimentEngineTest {
         val second = engine.submit("UNCHANGED", secondPresented + 400_000_000L)
         val secondResponse = (second as SubmitResult.Accepted).response
         assertEquals("", secondResponse.stimulusPayload)
+    }
+
+    /**
+     * S-01 — the P05 branch of the payload chain (protocol §14.3, plan §10.2). A capture trial
+     * submitted through the engine must store the encoded layout, and decoding it must reproduce
+     * every field. A dropped, rebuilt or partially copied payload would make the trial
+     * `missingPayload` in analysis and no capture metric could be verified.
+     */
+    @Test
+    fun `S-01 p05 capture trial stores a non-empty decodable valid payload`() {
+        val layout = captureLayout()
+        val trial = TrialSpec(
+            index = 0,
+            block = TrialBlock.PRACTICE,
+            condition = "TP_DP",
+            stimulus = Stimulus("", InkColor.RED, capture = layout),
+            correctAnswer = "PRESENT",
+        )
+        val stored = playOnlyPracticeTrial(trial, "PRESENT", "s-01")
+
+        assertTrue(stored.stimulusPayload.isNotEmpty())
+        assertEquals(layout.encode(), stored.stimulusPayload)
+
+        val decoded = CaptureLayout.decode(stored.stimulusPayload)
+        assertNotNull(decoded)
+        assertNull(decoded!!.validate())
+        assertEquals(layout.setSize, decoded.setSize)
+        assertEquals(layout.targetPresent, decoded.targetPresent)
+        assertEquals(layout.distractorPresent, decoded.distractorPresent)
+        assertEquals(layout.backgroundColor, decoded.backgroundColor)
+        assertEquals(layout.baseColor, decoded.baseColor)
+        assertEquals(layout.distractorColor, decoded.distractorColor)
+        assertEquals(9, decoded.items.size)
+        assertEquals(CaptureShape.DIAMOND, decoded.items.single { it.role == CaptureRole.TARGET }.shape)
+        assertEquals(CaptureShape.CIRCLE, decoded.items.single { it.role == CaptureRole.DISTRACTOR }.shape)
+        // Coordinates are quantised to four decimals by the v1 payload, so they round-trip within
+        // 1e-3; shape and role are exact.
+        layout.items.zip(decoded.items).forEach { (want, got) ->
+            assertEquals(want.x, got.x, 1e-3f)
+            assertEquals(want.y, got.y, 1e-3f)
+            assertEquals(want.shape, got.shape)
+            assertEquals(want.role, got.role)
+        }
+    }
+
+    /**
+     * S-02 — a stimulus that carries no layout of any kind still stores the empty payload.
+     * Adding the capture branch must not turn an unverifiable trial into a fabricated one.
+     */
+    @Test
+    fun `S-02 a stimulus without a layout still stores an empty payload`() {
+        val trial = TrialSpec(
+            index = 0,
+            block = TrialBlock.PRACTICE,
+            condition = "A",
+            stimulus = Stimulus("قرمز", InkColor.RED),
+            correctAnswer = "RED",
+        )
+        val stored = playOnlyPracticeTrial(trial, "RED", "s-02")
+
+        assertEquals("", stored.stimulusPayload)
+        assertNull(CaptureLayout.decode(stored.stimulusPayload))
+    }
+
+    /**
+     * Runs one practice trial of a one-practice-trial protocol through submit and confirms the
+     * advance, so the assertion is made on the stored response, not on the pending one.
+     */
+    private fun playOnlyPracticeTrial(trial: TrialSpec, answer: String, sessionId: String): TrialResponse {
+        val base = testProtocol()
+        val protocol = base.copy(
+            design = base.design.copy(
+                practiceTrialCount = 1,
+                readinessTrialCount = 0,
+                mainTrialCount = 0,
+                conditionCounts = emptyMap(),
+            ),
+        )
+        val engine = ExperimentEngine(protocol, listOf(trial), FakeClock(), SessionId(sessionId))
+        assertTrue(engine.start())
+        assertTrue(engine.beginPractice())
+        val presented = engine.present(1_000_000_000L)!!
+        assertTrue(engine.submit(answer, presented + 400_000_000L) is SubmitResult.Accepted)
+        assertTrue(engine.confirmAdvance())
+        assertEquals(1, engine.responses.size)
+        return engine.responses.single()
     }
 }

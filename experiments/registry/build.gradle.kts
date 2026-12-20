@@ -19,5 +19,9 @@ dependencies {
     implementation(project(":experiments:visualsearch"))
     implementation(project(":experiments:signaldetection"))
     implementation(project(":experiments:changedetection"))
+    implementation(project(":experiments:capture"))
+    implementation(project(":experiments:baserate"))
+    implementation(project(":experiments:bayes"))
+    implementation(project(":experiments:confirmationbias"))
     testImplementation(libs.junit)
 }

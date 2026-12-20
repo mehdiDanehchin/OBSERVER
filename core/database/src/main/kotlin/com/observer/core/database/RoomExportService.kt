@@ -27,10 +27,10 @@ class RoomExportService(
         val directory = exportDirectory()
         val file = File(directory, "observer_${session.experimentId}_${sessionId.value}.csv")
         val header = listOf(
-            "session_id", "trial_index", "block", "condition", "stimulus_word", "stimulus_ink",
-            "correct_answer", "user_answer", "is_correct", "reaction_time_ms", "presented_at_nanos",
-            "responded_at_nanos", "dropped_frames", "validity", "invalidity_reason",
-            "stimulus_payload",
+            "session_id", "protocol_version", "protocol_hash", "trial_index", "block", "condition",
+            "stimulus_word", "stimulus_ink", "correct_answer", "user_answer", "is_correct",
+            "reaction_time_ms", "presented_at_nanos", "responded_at_nanos", "dropped_frames",
+            "validity", "invalidity_reason", "stimulus_payload",
         )
         file.outputStream().bufferedWriter(Charsets.UTF_8).use { writer ->
             writer.write("\uFEFF")
@@ -39,6 +39,8 @@ class RoomExportService(
             for (response in responses) {
                 val row = listOf(
                     sessionId.value,
+                    session.protocolVersion,
+                    session.protocolHash,
                     response.trialIndex.toString(),
                     response.block,
                     response.condition,
@@ -77,6 +79,7 @@ class RoomExportService(
         root.put("started_at_epoch_ms", session.startedAtEpochMillis)
         root.put("completed_at_epoch_ms", session.completedAtEpochMillis ?: JSONObject.NULL)
         root.put("status", session.status)
+        root.put("abort_reason", session.abortReason ?: JSONObject.NULL)
         root.put("total_main_trials", session.totalMainTrials)
         val device = JSONObject()
             .put("manufacturer", session.manufacturer)

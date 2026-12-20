@@ -3,18 +3,26 @@ package com.observer.experiments.registry
 import com.observer.core.experiment.TrialGenerator
 import com.observer.core.model.ExperimentId
 import com.observer.core.model.ExperimentProtocol
+import com.observer.core.model.ItemGeometrySpec
 import com.observer.core.protocol.ProtocolIssue
 import com.observer.core.protocol.ProtocolValidator
 import com.observer.core.protocol.SemanticVersion
 
 /**
- * One experiment as the app sees it: its protocol, its deterministic trial generator and
- * the identifier of its scoring module. The registry does not run trials or score them.
+ * One experiment as the app sees it: its protocol, its deterministic trial generator, the
+ * identifier of its scoring module and the optional presentation geometry its protocol
+ * declares. The registry does not run trials, score them or interpret the geometry.
  */
 data class RegisteredExperiment(
     val protocol: ExperimentProtocol,
     val generator: TrialGenerator,
     val analysisId: String,
+    /**
+     * Immutable presentation geometry derived from the protocol's hashed parameters by the
+     * experiment module; `null` when the experiment declares none. The registry only carries
+     * the value: it does not parse parameters, resolve pixels or apply a clamp.
+     */
+    val itemGeometry: ItemGeometrySpec? = null,
 ) {
     val experimentId: ExperimentId get() = protocol.experimentId
     val version: SemanticVersion

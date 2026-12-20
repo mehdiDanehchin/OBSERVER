@@ -18,7 +18,7 @@ feature  ->  :core:model
 ## Data flow
 
 1. `RunnerViewModel` generates the full trial list from the stored seed
-   (`StroopTrialGenerator.generate(protocol, seed)`).
+   (`TrialGenerator.generate(protocol, seed)`).
 2. The session row is written with protocol version, protocol hash, scoring version,
    application version, seed and device profile.
 3. The UI draws the stimulus; inside the next frame callback (`FrameTimer`) the
@@ -37,24 +37,26 @@ feature  ->  :core:model
 ```
 IDLE -> INSTRUCTIONS -> PRACTICE -> READINESS -> READY -> RUNNING -> COMPLETED
                                                             RUNNING <-> PAUSED
-        ABORTED (from PRACTICE/READINESS/READY/RUNNING/PAUSED), FAILED
+        ABORTED (from INSTRUCTIONS/PRACTICE/READINESS/READY/RUNNING/PAUSED), FAILED
 ```
 
-Submission is accepted only in `PRACTICE`, `READINESS` and `RUNNING`; pause only in
-`RUNNING`; resume only in `PAUSED`; abort in all active states. Every transition is
-recorded in the in-memory event log with a monotonic timestamp.
+Submission is accepted only in `PRACTICE`, `READINESS` and `RUNNING`; pause works in
+practice, readiness and running; resume only in `PAUSED`; abort in all active states.
+Every transition is recorded in the in-memory event log with a monotonic timestamp.
 
 ## Persistence
 
-Room v1, schema exported to `core/database/schemas/`.
+Room v2, schema exported to `core/database/schemas/`.
 
 - `experiment_sessions` — protocol/scoring/app versions, seed, status, heartbeat,
   device profile.
 - `trial_responses` — append-only, foreign key with cascade, unique trial index per session.
 - `session_events` — resume and lifecycle events.
-- `consent_records` — consent version and timestamp.
+- `consent_records` — consent version and UTC acceptance timestamp recorded on onboarding
+  consent; the DataStore copy remains the onboarding gate. Withdrawal/erase-all remains
+  pending ethics policy (see `docs/data-dictionary.md`).
 
-No destructive migration is configured. A migration must be added before version 2.
+No destructive migration is configured. Migration 1→2 only adds `stimulusPayload`.
 
 ## Presentation
 
@@ -67,6 +69,6 @@ directly; it calls the ViewModel, which coordinates the engine and repository.
 - **Manual dependency injection** instead of Hilt for M1: the graph is small and the
   constructor injection keeps the modules testable. Hilt can be introduced later.
 - **AndroidX versions pinned to compileSdk 36** instead of the newest artifacts.
-- **`FrameTimer` uses `elapsedRealtimeNanos` read inside the Choreographer callback**,
-  not the frame callback's `nanoTime`, so presentation and input timestamps share one
-  epoch.
+- **One monotonic clock domain:** `FrameTimer` reads `SystemClock.uptimeMillis()` inside
+  the Choreographer callback; see ADR 0011. The older `elapsedRealtimeNanos` wording in
+  ADR 0002 is historical and superseded.

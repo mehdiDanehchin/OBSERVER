@@ -18,6 +18,9 @@ interface ObserverDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertEvent(event: SessionEventEntity)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertConsent(consent: ConsentEntity)
+
     @Query("UPDATE experiment_sessions SET lastHeartbeatAtEpochMillis = :at WHERE sessionId = :sessionId")
     suspend fun updateHeartbeat(sessionId: String, at: Long)
 
